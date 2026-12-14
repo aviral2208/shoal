@@ -152,16 +152,17 @@ async def run_search(payload: RunPayload) -> StreamingResponse:
                 settings=cfg,
             ):
                 if evt.event == "stage":
-                    yield _format_sse(
-                        "progress",
-                        {
-                            "stage": evt.stage,
-                            "source": evt.stage,
-                            "url": "",
-                            "status": "done" if evt.stage == "complete" else "running",
-                            "message": str(evt.data.get("message", "")),
-                        },
-                    )
+                    payload_out: dict[str, Any] = {
+                        "stage": evt.stage,
+                        "source": evt.stage,
+                        "url": "",
+                        "status": "done" if evt.stage == "complete" else "running",
+                        "message": str(evt.data.get("message", "")),
+                    }
+                    for key in ("total_discovered", "queued"):
+                        if key in evt.data:
+                            payload_out[key] = evt.data[key]
+                    yield _format_sse("progress", payload_out)
                 elif evt.event == "source_progress":
                     raw_status = str(evt.data.get("status", "running"))
                     ui_status = "closed" if raw_status == "needs_agent" else raw_status

@@ -3,275 +3,552 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shoal — Internship Finder</title>
+  <title>Shoal — Find the right internship</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-page: #f4f7f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f7;
+      --bg-hover: #f8fbfc;
+      --border: #dce4e8;
+      --border-strong: #c2cfd6;
+      --text-primary: #0f1f24;
+      --text-secondary: #41555c;
+      --text-muted: #687c83;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #e6f4f2;
+      --primary-ring: rgba(15, 118, 110, 0.35);
+      --radius-sm: 0.375rem;
+      --radius-md: 0.625rem;
+      --radius-lg: 0.875rem;
+      --shadow-sm: 0 1px 2px rgba(15, 31, 36, 0.05);
+      --shadow-lg: 0 20px 45px rgba(15, 31, 36, 0.16);
+    }
+
+    html.dark {
+      --bg-page: #0b1417;
+      --bg-surface: #111e22;
+      --bg-subtle: #16262b;
+      --bg-hover: #192b31;
+      --border: #25383f;
+      --border-strong: #354e57;
+      --text-primary: #edf5f7;
+      --text-secondary: #b7c9cf;
+      --text-muted: #849ba3;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.14);
+      --primary-ring: rgba(45, 212, 191, 0.4);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subtle-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .input-ctrl {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .input-ctrl::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    html.dark .btn-primary {
+      color: #071918;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.25;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    *:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .zebra-row:nth-child(even) {
+      background: var(--bg-subtle);
+    }
+    .zebra-row:hover {
+      background: var(--primary-soft);
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .density-compact td, .density-compact th {
+      padding-top: 0.375rem;
+      padding-bottom: 0.375rem;
+    }
+    .density-comfortable td, .density-comfortable th {
+      padding-top: 0.65rem;
+      padding-bottom: 0.65rem;
+    }
+
+    @keyframes pulseBar {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+    .skeleton {
+      background: var(--border);
+      border-radius: var(--radius-sm);
+      animation: pulseBar 1.3s ease-in-out infinite;
+    }
+
+    @media (max-width: 899px) {
+      #desktopLayout {
+        flex-direction: column;
+      }
+      #sidebarPanel {
+        position: static !important;
+        height: auto !important;
+        width: 100% !important;
+        border-right: none !important;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+  <script>
+    (function initTheme() {
+      try {
+        const saved = localStorage.getItem("shoal_theme");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (saved === "dark" || (!saved && prefersDark)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {}
+    })();
+  </script>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
-  <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <h1 class="text-lg font-semibold tracking-tight text-slate-900">Shoal</h1>
-      <span id="runModeBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">RUN_MODE: dev</span>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 border-b px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3" style="background: var(--bg-surface); border-color: var(--border);">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: var(--primary); color: #fff;" aria-hidden="true">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 12c2.5-3 5.5-3 8 0s5.5 3 8 0c1.3-1.5 2.7-2.2 4-2.2" stroke-linecap="round"/>
+          <path d="M2 17c2.5-3 5.5-3 8 0s5.5 3 8 0c1.3-1.5 2.7-2.2 4-2.2" stroke-linecap="round" opacity="0.7"/>
+          <circle cx="15.5" cy="7.5" r="2" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-base font-bold tracking-tight">Shoal</span>
+          <span id="runModeBadge" title="dev mode keeps TinyAgent steps capped at 0 to keep each live run around $0.001–$0.01" class="pill cursor-help" style="background: var(--bg-subtle); border-color: var(--border); color: var(--text-secondary);">dev</span>
+        </div>
+        <p class="text-xs truncate" style="color: var(--text-muted);">Find the right internship, not just any internship</p>
+      </div>
     </div>
-    <div class="flex items-center gap-2 text-xs text-slate-600">
-      <button id="toggleCompareBtn" type="button" class="px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 font-medium text-slate-700">
-        Compare 2 Profiles
+
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span id="lastRunTime" class="hidden sm:inline text-xs mr-1" style="color: var(--text-muted);">No run yet</span>
+      <button id="themeToggleBtn" type="button" class="btn-secondary px-2.5 py-1.5 text-xs font-medium" aria-label="Toggle dark mode" title="Toggle light/dark mode">
+        <span id="themeIcon">◐</span>
       </button>
+      <button id="exportCsvBtn" type="button" disabled class="btn-secondary px-2.5 py-1.5 text-xs font-medium">Export CSV</button>
+      <button id="exportJsonBtn" type="button" disabled class="btn-secondary px-2.5 py-1.5 text-xs font-medium">Export JSON</button>
+      <button id="toggleCompareBtn" type="button" class="btn-secondary px-3 py-1.5 text-xs font-medium">Compare 2 Profiles</button>
     </div>
   </header>
 
-  <div class="flex-1 flex flex-col lg:flex-row">
-    <!-- Left Sidebar -->
-    <aside id="sidebarPanel" class="w-full lg:w-96 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 p-4 sm:p-5 space-y-4">
-      <form id="searchForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Search Mode</label>
-          <div class="space-y-2">
-            <label class="block p-2.5 rounded-lg border border-slate-200 hover:border-slate-300 cursor-pointer has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/40">
-              <div class="flex items-center gap-2">
-                <input type="radio" name="mode" value="hybrid" checked class="text-blue-600" />
-                <span class="text-sm font-medium">Hybrid (Default)</span>
+  <div id="desktopLayout" class="flex-1 flex items-start">
+    <!-- Sticky Left Sidebar -->
+    <aside id="sidebarPanel" class="w-full lg:w-[360px] xl:w-[390px] shrink-0 lg:sticky lg:top-[57px] lg:h-[calc(100vh-57px)] flex flex-col border-r" style="background: var(--bg-surface); border-color: var(--border);">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b lg:hidden" style="border-color: var(--border);">
+        <span class="text-xs font-semibold uppercase tracking-wide" style="color: var(--text-secondary);">Search Configuration</span>
+        <button id="mobileSidebarToggle" type="button" class="btn-secondary px-2.5 py-1 text-xs">Hide / Show</button>
+      </div>
+
+      <form id="searchForm" class="flex-1 flex flex-col min-h-0">
+        <div id="sidebarScrollBody" class="flex-1 overflow-y-auto p-4 space-y-3">
+          <!-- 1. Search Mode -->
+          <details open class="subtle-box p-3">
+            <summary class="text-xs font-semibold uppercase tracking-wide cursor-pointer select-none" style="color: var(--text-secondary);">Search mode</summary>
+            <div class="mt-2.5 space-y-2">
+              <label class="block p-2 rounded-md border cursor-pointer" style="border-color: var(--border); background: var(--bg-surface);">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-2 text-xs font-semibold">
+                    <input type="radio" name="mode" value="hybrid" checked class="accent-teal-700" />
+                    Hybrid
+                  </span>
+                  <span class="pill" style="background: var(--primary-soft); color: var(--primary); border-color: var(--primary-ring);">Recommended</span>
+                </div>
+                <p class="text-[11px] mt-1 ml-5" style="color: var(--text-muted);">Broad discovery plus a score boost for your target companies.</p>
+              </label>
+
+              <label class="block p-2 rounded-md border cursor-pointer" style="border-color: var(--border); background: var(--bg-surface);">
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                  <input type="radio" name="mode" value="discover" class="accent-teal-700" />
+                  Discover for me
+                </div>
+                <p class="text-[11px] mt-1 ml-5" style="color: var(--text-muted);">Widest search across company sites and ATS boards; no targets needed.</p>
+              </label>
+
+              <label class="block p-2 rounded-md border cursor-pointer" style="border-color: var(--border); background: var(--bg-surface);">
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                  <input type="radio" name="mode" value="target" class="accent-teal-700" />
+                  My target companies
+                </div>
+                <p class="text-[11px] mt-1 ml-5" style="color: var(--text-muted);">Focuses strictly on listed employers; omits roles elsewhere.</p>
+              </label>
+            </div>
+          </details>
+
+          <!-- 2. Student Profile -->
+          <details open class="subtle-box p-3">
+            <summary class="text-xs font-semibold uppercase tracking-wide cursor-pointer select-none" style="color: var(--text-secondary);">Student profile</summary>
+            <div class="mt-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="presetSelect" class="text-[11px] font-medium" style="color: var(--text-muted);">Load sample profile</label>
+                <select id="presetSelect" class="input-ctrl px-2 py-1 text-xs">
+                  <option value="">Choose preset…</option>
+                  <option value="ml">ML / Python (2027)</option>
+                  <option value="fe">Frontend / React (2027)</option>
+                  <option value="in">India AI / Full-Stack (Remote)</option>
+                </select>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5 ml-5">Broad live discovery with your target companies boosted in ranking.</p>
-            </label>
-            <label class="block p-2.5 rounded-lg border border-slate-200 hover:border-slate-300 cursor-pointer has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/40">
-              <div class="flex items-center gap-2">
-                <input type="radio" name="mode" value="discover" class="text-blue-600" />
-                <span class="text-sm font-medium">Discover for me</span>
+              <textarea id="profileText" rows="5" placeholder="Describe your degree, graduation year, skills, and preferred internship roles…" class="input-ctrl w-full px-2.5 py-2 text-xs leading-relaxed resize-none"></textarea>
+              <p id="profileError" class="hidden text-[11px] text-red-600 font-medium"></p>
+            </div>
+          </details>
+
+          <!-- 3. Target Companies (Chip input) -->
+          <details open class="subtle-box p-3">
+            <summary class="text-xs font-semibold uppercase tracking-wide cursor-pointer select-none" style="color: var(--text-secondary);">Target companies</summary>
+            <div id="targetDiscoverNote" class="hidden mt-2 text-[11px]" style="color: var(--text-muted);">Not used in Discover mode.</div>
+            <div id="targetCompaniesWrap" class="mt-2.5 space-y-2">
+              <div id="companyChipList" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex gap-1.5">
+                <input id="targetCompanyInput" type="text" placeholder="Type name or URL, press Enter or ," class="input-ctrl flex-1 px-2.5 py-1.5 text-xs" />
+                <button id="addCompanyBtn" type="button" class="btn-secondary px-2.5 py-1 text-xs font-medium">Add</button>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5 ml-5">Broadest discovery across career sites and ATS boards; no targets needed.</p>
-            </label>
-            <label class="block p-2.5 rounded-lg border border-slate-200 hover:border-slate-300 cursor-pointer has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/40">
-              <div class="flex items-center gap-2">
-                <input type="radio" name="mode" value="target" class="text-blue-600" />
-                <span class="text-sm font-medium">My target companies</span>
+              <p id="targetError" class="hidden text-[11px] text-red-600 font-medium"></p>
+            </div>
+          </details>
+
+          <!-- 4. Preferences -->
+          <details open class="subtle-box p-3">
+            <summary class="text-xs font-semibold uppercase tracking-wide cursor-pointer select-none" style="color: var(--text-secondary);">Preferences</summary>
+            <div class="mt-2.5 grid grid-cols-2 gap-2">
+              <div>
+                <label for="prefLocation" class="block text-[11px] mb-1" style="color: var(--text-muted);">Location</label>
+                <input id="prefLocation" type="text" placeholder="US, India, Remote" class="input-ctrl w-full px-2 py-1.5 text-xs" />
               </div>
-              <p class="text-xs text-slate-500 mt-0.5 ml-5">Highest precision on specific employers; misses roles outside your list.</p>
-            </label>
-          </div>
+              <div>
+                <label for="prefWorkMode" class="block text-[11px] mb-1" style="color: var(--text-muted);">Work mode</label>
+                <select id="prefWorkMode" class="input-ctrl w-full px-2 py-1.5 text-xs">
+                  <option value="">Any</option>
+                  <option value="remote">Remote</option>
+                  <option value="hybrid">Hybrid</option>
+                  <option value="on-site">On-site</option>
+                </select>
+              </div>
+              <div>
+                <label for="prefDuration" class="block text-[11px] mb-1" style="color: var(--text-muted);">Min duration</label>
+                <input id="prefDuration" type="text" placeholder="e.g. 10 weeks" class="input-ctrl w-full px-2 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label for="prefStipend" class="block text-[11px] mb-1" style="color: var(--text-muted);">Stipend</label>
+                <input id="prefStipend" type="text" placeholder="e.g. $30/hr" class="input-ctrl w-full px-2 py-1.5 text-xs" />
+              </div>
+              <div class="col-span-2">
+                <label for="prefDomains" class="block text-[11px] mb-1" style="color: var(--text-muted);">Domains</label>
+                <input id="prefDomains" type="text" placeholder="AI, Developer Tools, Fintech" class="input-ctrl w-full px-2 py-1.5 text-xs" />
+              </div>
+            </div>
+            <p class="text-[11px] mt-2" style="color: var(--text-muted);">Preferences adjust ranking; they never hide roles.</p>
+          </details>
+
+          <!-- 5. Resume (collapsed by default) -->
+          <details class="subtle-box p-3">
+            <summary class="text-xs font-semibold uppercase tracking-wide cursor-pointer select-none" style="color: var(--text-secondary);">Resume (optional)</summary>
+            <div class="mt-2.5">
+              <label for="resumeText" class="sr-only">Resume text</label>
+              <textarea id="resumeText" rows="4" placeholder="Paste relevant skills, projects, or experience…" class="input-ctrl w-full px-2.5 py-2 text-xs"></textarea>
+            </div>
+          </details>
         </div>
 
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="profileText" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Student Profile</label>
-            <select id="presetSelect" class="text-xs border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50 text-slate-600">
-              <option value="">Quick fill sample...</option>
-              <option value="ml">ML / Python (2027)</option>
-              <option value="fe">Frontend / React (2027)</option>
-              <option value="in">India AI / Full-Stack (Remote)</option>
-            </select>
-          </div>
-          <textarea id="profileText" rows="3" required placeholder="e.g. B.Tech CS 2027 student skilled in Python, PyTorch, SQL, FastAPI looking for Machine Learning Intern or Data Science Intern roles." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-        </div>
-
-        <div id="targetCompaniesWrap">
-          <label for="targetCompanies" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
-            Target Companies (names or URLs, one per line)
+        <!-- Pinned Sidebar Footer -->
+        <div class="p-3.5 border-t space-y-2.5 shrink-0" style="background: var(--bg-surface); border-color: var(--border);">
+          <label class="flex items-center justify-between gap-2 text-xs cursor-pointer" title="Bypass cached LLM extractions on disk and re-extract live pages">
+            <span class="flex items-center gap-2">
+              <input id="freshRun" type="checkbox" class="accent-teal-700 rounded" />
+              <span>Fresh run (bypass cache)</span>
+            </span>
+            <span class="text-[11px] underline decoration-dotted" style="color: var(--text-muted);">what's this?</span>
           </label>
-          <textarea id="targetCompanies" rows="3" placeholder="Enter employer names or career page URLs&#10;One per line" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <button id="runBtn" type="submit" class="btn-primary w-full py-2.5 px-4 text-xs font-semibold flex items-center justify-center gap-2">
+            <svg id="runSpinner" class="hidden animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+              <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+            </svg>
+            <span id="runBtnLabel">Find Internships</span>
+          </button>
         </div>
-
-        <div>
-          <label for="resumeText" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Resume Text (optional)</label>
-          <textarea id="resumeText" rows="2" placeholder="Paste relevant skills, projects, or experience..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="prefLocation" class="block text-xs font-medium text-slate-600 mb-1">Location</label>
-            <input id="prefLocation" type="text" placeholder="e.g. US, India, Remote" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm" />
-          </div>
-          <div>
-            <label for="prefWorkMode" class="block text-xs font-medium text-slate-600 mb-1">Work Mode</label>
-            <select id="prefWorkMode" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm bg-white">
-              <option value="">Any</option>
-              <option value="remote">Remote</option>
-              <option value="hybrid">Hybrid</option>
-              <option value="on-site">On-site</option>
-            </select>
-          </div>
-          <div>
-            <label for="prefDuration" class="block text-xs font-medium text-slate-600 mb-1">Min Duration</label>
-            <input id="prefDuration" type="text" placeholder="e.g. 10 weeks" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm" />
-          </div>
-          <div>
-            <label for="prefStipend" class="block text-xs font-medium text-slate-600 mb-1">Min Stipend</label>
-            <input id="prefStipend" type="text" placeholder="e.g. $30/hr" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm" />
-          </div>
-        </div>
-
-        <div>
-          <label for="prefDomains" class="block text-xs font-medium text-slate-600 mb-1">Preferred Domains (comma-separated)</label>
-          <input id="prefDomains" type="text" placeholder="e.g. AI, Developer Tools, Fintech" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm" />
-        </div>
-
-        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-          <input id="freshRun" type="checkbox" class="rounded border-slate-300 text-blue-600" />
-          <span>Fresh run (bypass cache)</span>
-        </label>
-
-        <button id="runBtn" type="submit" class="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white text-sm font-semibold transition">
-          Run Internship Search
-        </button>
       </form>
     </aside>
 
-    <!-- Main Content -->
-    <main class="flex-1 p-4 sm:p-6 space-y-5 overflow-x-hidden">
-      <!-- Compare Drawer -->
-      <section id="compareSection" class="hidden bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 space-y-4">
+      <!-- Compare Drawer/Panel -->
+      <section id="compareSection" class="hidden surface p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-slate-800">Compare Two Profiles Side by Side</h2>
-          <button id="closeCompareBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800">Close</button>
+          <h2 class="text-sm font-semibold">Compare Two Profiles Side by Side</h2>
+          <button id="closeCompareBtn" type="button" class="btn-secondary px-2 py-1 text-xs">Close</button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Profile A</label>
-            <textarea id="compareProfileA" rows="2" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs">B.Tech CS 2027 student skilled in Python, PyTorch, Scikit-Learn, SQL seeking Machine Learning Intern roles.</textarea>
+            <label for="compareProfileA" class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Profile A</label>
+            <textarea id="compareProfileA" rows="2" class="input-ctrl w-full px-2.5 py-1.5 text-xs">B.Tech CS 2027 student skilled in Python, PyTorch, Scikit-Learn, SQL seeking Machine Learning Intern roles.</textarea>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Profile B</label>
-            <textarea id="compareProfileB" rows="2" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs">B.Tech IT 2027 student skilled in TypeScript, React, Next.js, Tailwind CSS seeking Frontend Engineering Intern roles.</textarea>
+            <label for="compareProfileB" class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Profile B</label>
+            <textarea id="compareProfileB" rows="2" class="input-ctrl w-full px-2.5 py-1.5 text-xs">B.Tech IT 2027 student skilled in TypeScript, React, Next.js, Tailwind CSS seeking Frontend Engineering Intern roles.</textarea>
           </div>
         </div>
-        <div class="flex items-center gap-3">
-          <button id="runCompareBtn" type="button" class="px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-xs font-medium">
-            Run Comparison (Discover)
-          </button>
-          <span id="compareStatus" class="text-xs text-slate-500"></span>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="runCompareBtn" type="button" class="btn-primary px-3 py-1.5 text-xs font-semibold">Run Comparison (Discover)</button>
+          <span id="compareStatus" class="text-xs" style="color: var(--text-muted);"></span>
         </div>
-        <div id="compareResultsGrid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+        <div id="compareResultsGrid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t" style="border-color: var(--border);">
           <div>
-            <h3 class="text-xs font-semibold uppercase text-slate-500 mb-2">Profile A — Top 5</h3>
+            <h3 class="text-xs font-semibold uppercase mb-2" style="color: var(--text-muted);">Profile A — Top 5</h3>
             <ol id="compareListA" class="space-y-1.5 text-xs"></ol>
           </div>
           <div>
-            <h3 class="text-xs font-semibold uppercase text-slate-500 mb-2">Profile B — Top 5</h3>
+            <h3 class="text-xs font-semibold uppercase mb-2" style="color: var(--text-muted);">Profile B — Top 5</h3>
             <ol id="compareListB" class="space-y-1.5 text-xs"></ol>
           </div>
         </div>
       </section>
 
-      <!-- Live Progress Strip -->
-      <section class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
+      <!-- 6-Step Progress Stepper + Collapsible Sources -->
+      <section class="surface p-4 space-y-3" aria-live="polite">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Live Pipeline Progress</h2>
-          <span id="overallProgress" class="text-xs font-medium text-slate-700">Idle — submit a profile to begin.</span>
+          <span class="text-xs font-semibold uppercase tracking-wide" style="color: var(--text-secondary);">Pipeline Progress</span>
+          <span id="overallProgress" class="text-xs font-medium" style="color: var(--text-secondary);">Ready — configure a profile and run a live search.</span>
         </div>
-        <div id="progressChips" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
+        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-subtle);">
+          <div id="progressBar" class="h-full transition-all duration-300" style="width: 0%; background: var(--primary);"></div>
+        </div>
+        <ol id="stepperList" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></ol>
+
+        <details id="sourcesPanel" class="hidden subtle-box p-2.5">
+          <summary id="sourcesSummary" class="text-xs font-medium cursor-pointer select-none" style="color: var(--text-secondary);">Sources (0 ok, 0 failed)</summary>
+          <div id="sourcesBody" class="mt-2 max-h-48 overflow-y-auto space-y-2 text-xs"></div>
+        </details>
       </section>
 
-      <!-- Error / Empty Banner -->
-      <section id="alertBanner" class="hidden rounded-xl border p-4 text-sm"></section>
+      <!-- Error / No-Results Banner -->
+      <section id="alertBanner" class="hidden surface p-4 flex flex-wrap items-center justify-between gap-3"></section>
 
-      <!-- Filters + Ranked Table -->
-      <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center gap-3">
-          <input id="filterText" type="text" placeholder="Filter company, role, location..." class="rounded-md border border-slate-300 px-2.5 py-1.5 text-xs w-48" />
-          <select id="filterStatus" class="rounded-md border border-slate-300 px-2 py-1.5 text-xs bg-white">
-            <option value="">All statuses</option>
-            <option value="open">Open</option>
-            <option value="unverified">Unverified</option>
-            <option value="closed">Closed</option>
-          </select>
-          <select id="filterSource" class="rounded-md border border-slate-300 px-2 py-1.5 text-xs bg-white">
-            <option value="">All sources</option>
-            <option value="official_career_site">Official career site</option>
-            <option value="employer_ats">Employer ATS</option>
-            <option value="job_platform">Job platform</option>
-            <option value="other">Other</option>
-          </select>
-          <select id="filterWorkMode" class="rounded-md border border-slate-300 px-2 py-1.5 text-xs bg-white">
-            <option value="">All work modes</option>
-            <option value="remote">Remote</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="on-site">On-site</option>
-            <option value="not stated">Not stated</option>
-          </select>
-          <label class="flex items-center gap-1.5 text-xs text-slate-600 ml-auto">
-            <span>Min score: <strong id="minScoreVal">0</strong></span>
-            <input id="filterMinScore" type="range" min="0" max="100" value="0" class="w-24" />
-          </label>
+      <!-- 5 Stat Cards -->
+      <section id="summaryRow" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="surface p-3">
+          <div class="text-[11px] font-medium" style="color: var(--text-muted);">Total postings</div>
+          <div id="statTotal" class="text-xl font-bold mt-0.5">—</div>
+          <div id="statRetrieved" class="text-[11px] mt-0.5 truncate" style="color: var(--text-muted);">Retrieved: —</div>
+        </div>
+        <div class="surface p-3">
+          <div class="text-[11px] font-medium" style="color: var(--text-muted);">Open</div>
+          <div id="statOpen" class="text-xl font-bold mt-0.5 text-emerald-600">—</div>
+          <div id="statUnverified" class="text-[11px] mt-0.5" style="color: var(--text-muted);">Unverified: —</div>
+        </div>
+        <div class="surface p-3">
+          <div class="text-[11px] font-medium" style="color: var(--text-muted);">Closed</div>
+          <div id="statClosed" class="text-xl font-bold mt-0.5" style="color: var(--text-secondary);">—</div>
+          <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Filtered separately</div>
+        </div>
+        <div class="surface p-3">
+          <div class="text-[11px] font-medium" style="color: var(--text-muted);">Avg match score</div>
+          <div id="statAvgScore" class="text-xl font-bold mt-0.5" style="color: var(--primary);">—</div>
+          <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Active postings</div>
+        </div>
+        <div class="surface p-3 col-span-2 sm:col-span-1">
+          <div class="text-[11px] font-medium" style="color: var(--text-muted);">Sources checked</div>
+          <div id="statSources" class="text-xl font-bold mt-0.5">—</div>
+          <div id="statFailed" class="text-[11px] mt-0.5" style="color: var(--text-muted);">Failed: —</div>
+        </div>
+      </section>
+
+      <!-- Top Matches Strip (Top 3) -->
+      <section id="topMatchesSection" class="hidden space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wide" style="color: var(--text-secondary);">Top Matches</h2>
+          <span class="text-[11px]" style="color: var(--text-muted);">Click any card to inspect full evidence</span>
+        </div>
+        <div id="topMatchesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- Filters + Results Table / Mobile Cards -->
+      <section class="surface overflow-hidden">
+        <div class="p-3.5 border-b space-y-2.5" style="border-color: var(--border);">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="filterText" type="search" aria-label="Filter company, role, location" placeholder="Search company, role, location…" class="input-ctrl px-2.5 py-1.5 text-xs w-full sm:w-52" />
+            <select id="filterStatus" aria-label="Filter by status" class="input-ctrl px-2 py-1.5 text-xs">
+              <option value="open">Open (0)</option>
+              <option value="unverified">Unverified (0)</option>
+              <option value="active">Open + Unverified (0)</option>
+              <option value="closed">Closed (0)</option>
+            </select>
+            <select id="filterSource" aria-label="Filter by source type" class="input-ctrl px-2 py-1.5 text-xs">
+              <option value="">All sources</option>
+              <option value="official_career_site">Official site</option>
+              <option value="employer_ats">Employer ATS</option>
+              <option value="job_platform">Job board</option>
+              <option value="other">Other</option>
+            </select>
+            <select id="filterWorkMode" aria-label="Filter by work mode" class="input-ctrl px-2 py-1.5 text-xs">
+              <option value="">All work modes</option>
+              <option value="remote">Remote</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="on-site">On-site</option>
+              <option value="not stated">Not stated</option>
+            </select>
+            <label class="flex items-center gap-1.5 text-xs cursor-pointer px-2 py-1 rounded border" style="border-color: var(--border);">
+              <input id="filterTargetOnly" type="checkbox" class="accent-teal-700" />
+              <span>Only target companies</span>
+            </label>
+            <label class="flex items-center gap-1.5 text-xs ml-auto" style="color: var(--text-secondary);">
+              <span>Min score: <strong id="minScoreVal">0</strong></span>
+              <input id="filterMinScore" type="range" min="0" max="100" value="0" class="w-20 accent-teal-700" />
+            </label>
+            <button id="densityToggleBtn" type="button" class="btn-secondary px-2 py-1 text-[11px]" title="Toggle table row spacing">Compact</button>
+          </div>
+          <div id="activeFiltersRow" class="hidden flex flex-wrap items-center gap-1.5 text-xs"></div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-slate-50 text-slate-500 uppercase tracking-wide border-b border-slate-200">
+        <!-- Desktop Table (>= 700px) -->
+        <div class="hidden min-[700px]:block overflow-x-auto">
+          <table id="resultsTable" class="w-full text-left border-collapse text-xs density-comfortable">
+            <thead class="sticky top-0 z-10 border-b text-[11px] uppercase tracking-wide" style="background: var(--bg-subtle); border-color: var(--border); color: var(--text-secondary);">
               <tr>
-                <th class="py-2.5 px-3">Score</th>
-                <th class="py-2.5 px-3">Company</th>
-                <th class="py-2.5 px-3">Role</th>
-                <th class="py-2.5 px-3">Location / Mode</th>
-                <th class="py-2.5 px-3">Deadline</th>
-                <th class="py-2.5 px-3">Status</th>
-                <th class="py-2.5 px-3">Source</th>
-                <th class="py-2.5 px-3">Method</th>
-                <th class="py-2.5 px-3">Apply</th>
+                <th class="px-3 cursor-pointer select-none whitespace-nowrap" data-sort="match_score">Score <span class="sort-arrow">↓</span></th>
+                <th class="px-3 cursor-pointer select-none whitespace-nowrap" data-sort="company">Company <span class="sort-arrow"></span></th>
+                <th class="px-3 cursor-pointer select-none whitespace-nowrap" data-sort="role_title">Role <span class="sort-arrow"></span></th>
+                <th class="px-3 whitespace-nowrap">Location & Mode</th>
+                <th class="px-3 cursor-pointer select-none whitespace-nowrap" data-sort="deadline">Deadline <span class="sort-arrow"></span></th>
+                <th class="px-3 cursor-pointer select-none whitespace-nowrap" data-sort="status">Status <span class="sort-arrow"></span></th>
+                <th class="px-3 whitespace-nowrap">Source</th>
+                <th class="px-3 whitespace-nowrap">Extraction</th>
+                <th class="px-3 text-right whitespace-nowrap">Apply</th>
               </tr>
             </thead>
-            <tbody id="resultsTbody" class="divide-y divide-slate-100">
+            <tbody id="resultsTbody" class="divide-y" style="border-color: var(--border);">
               <tr>
-                <td colspan="9" class="py-8 text-center text-slate-400">No results yet. Configure your profile on the left and click Run.</td>
+                <td colspan="9" class="py-10 px-4 text-center text-xs" style="color: var(--text-muted);">No run yet. Configure your profile on the left and click Find Internships.</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <!-- Collapsed Closed Section -->
-        <div id="closedToggleWrap" class="hidden border-t border-slate-200 bg-slate-50/70">
-          <button id="closedToggleBtn" type="button" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-600 hover:bg-slate-100 flex items-center justify-between">
-            <span id="closedToggleLabel">Closed (0)</span>
-            <span>Click to expand/collapse</span>
-          </button>
-          <div id="closedTableWrap" class="hidden overflow-x-auto border-t border-slate-200 bg-white">
-            <table class="w-full text-left border-collapse text-xs">
-              <tbody id="closedTbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+        <!-- Mobile Card Stack (< 700px) -->
+        <div id="mobileCards" class="min-[700px]:hidden divide-y p-2 space-y-2" style="border-color: var(--border);"></div>
+
+        <div id="loadMoreWrap" class="hidden p-3 border-t text-center" style="border-color: var(--border);">
+          <button id="loadMoreBtn" type="button" class="btn-secondary px-4 py-1.5 text-xs font-medium">Load more</button>
         </div>
       </section>
 
-      <!-- Coverage + TinyFish vs LLM Panels -->
+      <!-- Collapsible Insight Panels -->
       <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
-          <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Coverage & Diagnostics</h2>
-          <div id="coverageStats" class="text-xs text-slate-600 space-y-1.5">No run data yet.</div>
-          <div id="failedSourcesBox" class="hidden pt-2 border-t border-slate-100">
-            <div class="text-xs font-semibold text-red-700 mb-1">Failed / Blocked Sources</div>
-            <ul id="failedSourcesList" class="text-xs text-slate-600 space-y-1 max-h-36 overflow-y-auto"></ul>
-          </div>
-        </div>
+        <details open class="surface p-4">
+          <summary class="text-xs font-semibold uppercase tracking-wide cursor-pointer select-none" style="color: var(--text-secondary);">Work done by TinyFish vs LLM</summary>
+          <div id="tinyfishVsLlmBody" class="mt-3 space-y-3 text-xs">Loading usage ledger…</div>
+        </details>
 
-        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
-          <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Work Done by TinyFish vs LLM</h2>
-          <div id="ledgerPanel" class="text-xs text-slate-600 space-y-1.5">Loading usage ledger...</div>
-        </div>
+        <details open class="surface p-4">
+          <summary class="text-xs font-semibold uppercase tracking-wide cursor-pointer select-none" style="color: var(--text-secondary);">Coverage & Source Diagnostics</summary>
+          <div id="coverageBody" class="mt-3 space-y-3 text-xs" style="color: var(--text-secondary);">Run a search to inspect source coverage, merged duplicates, and filtered counts.</div>
+        </details>
       </section>
-
-      <!-- Footer -->
-      <footer class="flex flex-wrap items-center justify-between gap-3 pt-2 pb-6 border-t border-slate-200 text-xs">
-        <div class="flex items-center gap-2">
-          <button id="exportCsvBtn" type="button" disabled class="px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-medium text-slate-700">
-            Export CSV
-          </button>
-          <button id="exportJsonBtn" type="button" disabled class="px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-medium text-slate-700">
-            Export JSON
-          </button>
-        </div>
-        <button id="changeRerunBtn" type="button" class="text-blue-600 hover:underline font-medium">
-          Change mode/preferences and rerun
-        </button>
-      </footer>
     </main>
   </div>
 
+  <!-- Right-side Detail Drawer -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px]"></div>
+  <aside id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1" class="hidden fixed top-0 right-0 z-50 h-full w-full min-[700px]:max-w-xl overflow-y-auto p-5 space-y-4 border-l" style="background: var(--bg-surface); border-color: var(--border); box-shadow: var(--shadow-lg);">
+    <div class="flex items-start justify-between gap-3 pb-3 border-b" style="border-color: var(--border);">
+      <div class="min-w-0">
+        <div id="drawerCompany" class="text-xs font-semibold uppercase tracking-wide" style="color: var(--primary);"></div>
+        <h2 id="drawerTitle" class="text-base font-bold leading-snug mt-0.5"></h2>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="btn-secondary px-2.5 py-1 text-xs shrink-0" aria-label="Close detail drawer">Esc ✕</button>
+    </div>
+    <div id="drawerBody" class="space-y-4 text-xs"></div>
+  </aside>
+
   <script>
-    const state = {
-      running: false,
-      results: [],
-      expandedIdx: new Set(),
-      showClosed: false,
-      chips: new Map(),
-    };
+    const STEPS = [
+      { key: "profile", label: "Discover", matchStages: ["profile", "discovery"] },
+      { key: "fetch", label: "Fetch", matchStages: ["extraction"] },
+      { key: "extract", label: "Extract", matchStages: ["extraction"] },
+      { key: "normalise", label: "Normalise", matchStages: ["normalise"] },
+      { key: "rank", label: "Rank", matchStages: ["ranking"] },
+      { key: "verify", label: "Verify", matchStages: ["verify"] },
+    ];
 
     const PRESETS = {
       ml: {
@@ -297,24 +574,110 @@
       },
     };
 
+    const state = {
+      running: false,
+      results: [],
+      targetCompanies: [],
+      sortKey: "match_score",
+      sortDir: "desc",
+      density: "comfortable",
+      visibleLimit: 25,
+      sources: new Map(),
+      stepState: new Map(),
+      lastPayload: null,
+      lastTriggerEl: null,
+    };
+
     const el = (id) => document.getElementById(id);
 
-    function elNode(tag, className, text) {
-      const node = document.createElement(tag);
-      if (className) node.className = className;
-      if (text !== undefined && text !== null) node.textContent = String(text);
-      return node;
+    function node(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined && text !== null) n.textContent = String(text);
+      return n;
     }
 
-    function updateTargetVisibility() {
-      const mode = document.querySelector('input[name="mode"]:checked')?.value || "hybrid";
-      el("targetCompaniesWrap").classList.toggle("hidden", mode === "discover");
-    }
-
-    document.querySelectorAll('input[name="mode"]').forEach((r) => {
-      r.addEventListener("change", updateTargetVisibility);
+    // Theme toggle
+    el("themeToggleBtn").addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      try { localStorage.setItem("shoal_theme", isDark ? "dark" : "light"); } catch {}
     });
-    updateTargetVisibility();
+
+    // Mobile sidebar toggle
+    el("mobileSidebarToggle").addEventListener("click", () => {
+      el("sidebarScrollBody").classList.toggle("hidden");
+    });
+
+    // Auto-resize profile textarea (min 5 rows, max 12, top scroll)
+    function resizeProfileBox() {
+      const ta = el("profileText");
+      ta.style.height = "auto";
+      const lineH = 19;
+      const minH = lineH * 5 + 16;
+      const maxH = lineH * 12 + 16;
+      ta.style.height = `${Math.max(minH, Math.min(maxH, ta.scrollHeight))}px`;
+      ta.scrollTop = 0;
+    }
+    el("profileText").addEventListener("input", () => {
+      el("profileError").classList.add("hidden");
+      resizeProfileBox();
+    });
+    resizeProfileBox();
+
+    // Target company chip input
+    function renderCompanyChips() {
+      const wrap = el("companyChipList");
+      wrap.replaceChildren();
+      state.targetCompanies.forEach((comp, idx) => {
+        const chip = node("span", "pill", "");
+        chip.style.background = "var(--primary-soft)";
+        chip.style.color = "var(--primary)";
+        chip.style.borderColor = "var(--primary-ring)";
+        chip.appendChild(node("span", null, comp));
+        const rm = node("button", "ml-1 font-bold hover:opacity-75", "×");
+        rm.type = "button";
+        rm.setAttribute("aria-label", `Remove ${comp}`);
+        rm.addEventListener("click", () => {
+          state.targetCompanies.splice(idx, 1);
+          renderCompanyChips();
+        });
+        chip.appendChild(rm);
+        wrap.appendChild(chip);
+      });
+    }
+
+    function commitCompanyInput() {
+      const inp = el("targetCompanyInput");
+      const raw = inp.value;
+      if (!raw.trim()) return;
+      raw.split(/[,\n]+/).map((s) => s.trim()).filter(Boolean).forEach((item) => {
+        if (!state.targetCompanies.some((c) => c.toLowerCase() === item.toLowerCase())) {
+          state.targetCompanies.push(item);
+        }
+      });
+      inp.value = "";
+      el("targetError").classList.add("hidden");
+      renderCompanyChips();
+    }
+
+    el("targetCompanyInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === ",") {
+        e.preventDefault();
+        commitCompanyInput();
+      }
+    });
+    el("targetCompanyInput").addEventListener("blur", commitCompanyInput);
+    el("addCompanyBtn").addEventListener("click", commitCompanyInput);
+
+    function updateModeVisibility() {
+      const mode = document.querySelector('input[name="mode"]:checked')?.value || "hybrid";
+      const isDisc = mode === "discover";
+      el("targetCompaniesWrap").classList.toggle("hidden", isDisc);
+      el("targetDiscoverNote").classList.toggle("hidden", !isDisc);
+      el("targetError").classList.add("hidden");
+    }
+    document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", updateModeVisibility));
+    updateModeVisibility();
 
     el("presetSelect").addEventListener("change", (e) => {
       const p = PRESETS[e.target.value];
@@ -324,332 +687,802 @@
       el("prefWorkMode").value = p.work_mode;
       el("prefDuration").value = p.min_duration;
       el("prefDomains").value = p.domains;
+      el("profileError").classList.add("hidden");
+      resizeProfileBox();
     });
 
-    el("toggleCompareBtn").addEventListener("click", () => {
-      el("compareSection").classList.toggle("hidden");
-    });
-    el("closeCompareBtn").addEventListener("click", () => {
-      el("compareSection").classList.add("hidden");
-    });
+    // Stepper rendering
+    function resetStepper() {
+      state.stepState.clear();
+      STEPS.forEach((s) => state.stepState.set(s.key, { status: "waiting", count: "" }));
+      state.sources.clear();
+      el("progressBar").style.width = "0%";
+      el("sourcesPanel").classList.add("hidden");
+      el("sourcesPanel").open = false;
+      renderStepper();
+    }
 
-    el("changeRerunBtn").addEventListener("click", () => {
-      el("sidebarPanel").scrollIntoView({ behavior: "smooth" });
-      el("profileText").focus();
-    });
+    function renderStepper() {
+      const list = el("stepperList");
+      list.replaceChildren();
+      STEPS.forEach((step, idx) => {
+        const st = state.stepState.get(step.key) || { status: "waiting", count: "" };
+        const card = node("li", "subtle-box px-2.5 py-2 flex items-center justify-between gap-2");
+        if (st.status === "running") {
+          card.style.borderColor = "var(--primary)";
+          card.style.background = "var(--primary-soft)";
+        } else if (st.status === "done") {
+          card.style.borderColor = "#10b981";
+        }
+        const left = node("div", "min-w-0");
+        left.appendChild(node("div", "text-[11px] font-semibold truncate", `${idx + 1}. ${step.label}`));
+        left.appendChild(node("div", "text-[10px] truncate", st.count || st.status));
+        card.appendChild(left);
 
-    el("closedToggleBtn").addEventListener("click", () => {
-      state.showClosed = !state.showClosed;
-      el("closedTableWrap").classList.toggle("hidden", !state.showClosed);
-    });
+        const dotCls = st.status === "done"
+          ? "bg-emerald-500 text-white"
+          : st.status === "running"
+            ? "bg-blue-600 text-white animate-pulse"
+            : "bg-slate-300 text-slate-700";
+        const icon = st.status === "done" ? "✓" : st.status === "running" ? "•" : String(idx + 1);
+        card.appendChild(node("span", `w-4 h-4 rounded-full text-[10px] flex items-center justify-center shrink-0 font-bold ${dotCls}`, icon));
+        list.appendChild(card);
+      });
+    }
 
-    ["filterText", "filterStatus", "filterSource", "filterWorkMode"].forEach((id) => {
-      el(id).addEventListener("input", renderTables);
-      el(id).addEventListener("change", renderTables);
-    });
-    el("filterMinScore").addEventListener("input", (e) => {
-      el("minScoreVal").textContent = e.target.value;
-      renderTables();
-    });
+    function renderSourcesPanel(autoCollapse) {
+      if (state.sources.size === 0) return;
+      const panel = el("sourcesPanel");
+      panel.classList.remove("hidden");
+      let ok = 0;
+      let bad = 0;
+      const failedItems = [];
+      const byDomain = new Map();
 
-    function showBanner(kind, message) {
-      const box = el("alertBanner");
-      box.className = "rounded-xl border p-4 text-sm";
-      if (kind === "error") {
-        box.classList.add("bg-red-50", "border-red-200", "text-red-800");
-      } else {
-        box.classList.add("bg-amber-50", "border-amber-200", "text-amber-900");
+      for (const s of state.sources.values()) {
+        if (s.status === "failed" || s.status === "timeout" || s.status === "closed") {
+          bad++;
+          failedItems.push(s);
+        } else {
+          if (s.status === "done") ok++;
+          let dom = s.url;
+          try { dom = new URL(s.url).hostname.replace(/^www\./, ""); } catch {}
+          if (!byDomain.has(dom)) byDomain.set(dom, []);
+          byDomain.get(dom).push(s);
+        }
       }
-      box.textContent = message;
-      box.classList.remove("hidden");
+      el("sourcesSummary").textContent = `Sources (${ok} ok, ${bad} failed/flagged, ${state.sources.size} total)`;
+      if (autoCollapse) panel.open = false;
+
+      const body = el("sourcesBody");
+      body.replaceChildren();
+      if (failedItems.length) {
+        const fHead = node("div", "font-semibold text-red-600", "Failed / Timeout / Needs Agent");
+        body.appendChild(fHead);
+        failedItems.forEach((f) => {
+          const row = node("div", "flex items-center justify-between gap-2 py-0.5 border-b", "");
+          row.style.borderColor = "var(--border)";
+          row.appendChild(node("span", "truncate", `${f.url} — ${f.message || f.status}`));
+          row.appendChild(node("span", "pill bg-red-50 text-red-700 border-red-200", f.status));
+          body.appendChild(row);
+        });
+      }
+      for (const [dom, items] of byDomain.entries()) {
+        const doneN = items.filter((x) => x.status === "done").length;
+        const row = node("div", "flex items-center justify-between gap-2 py-0.5", "");
+        row.appendChild(node("span", "truncate font-medium", dom));
+        row.appendChild(node("span", "pill bg-emerald-50 text-emerald-700 border-emerald-200", `${doneN}/${items.length} done`));
+        body.appendChild(row);
+      }
     }
 
-    function hideBanner() {
-      el("alertBanner").classList.add("hidden");
+    resetStepper();
+
+    // Display cleanup helpers (never invent or alter facts; raw kept in tooltips/drawer)
+    function displayRole(raw) {
+      if (!raw || raw === "not stated") return "Not stated";
+      return raw.replace(/\s*[|\-–]\s*(Hybrid|Remote|On-site|Onsite)\s*$/i, "").trim() || raw;
     }
 
-    function chipClasses(status) {
-      const map = {
-        queued: "bg-slate-100 text-slate-700 border-slate-200",
-        running: "bg-blue-50 text-blue-700 border-blue-200",
-        done: "bg-emerald-50 text-emerald-700 border-emerald-200",
-        failed: "bg-red-50 text-red-700 border-red-200",
-        timeout: "bg-amber-50 text-amber-800 border-amber-200",
-        closed: "bg-slate-200 text-slate-700 border-slate-300",
+    function cleanLocationDisplay(p) {
+      const raw = p.location || "not stated";
+      if (raw === "not stated") return { primary: "Not stated", extraCount: 0, tooltip: raw };
+      const locs = (p.locations && p.locations.length) ? p.locations : raw.split(/\s*\|\s*/);
+      const cleanOne = (s) => {
+        let out = s.replace(/\b\d{5}(?:-\d{4})?\b/g, "").replace(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/gi, "");
+        out = out.replace(/\s*,\s*,+/g, ",").replace(/,\s*$/g, "").replace(/\s{2,}/g, " ").trim();
+        if (/^At\s+/i.test(out) || out.includes("|")) {
+          return out.slice(0, 28) + (out.length > 28 ? "…" : "");
+        }
+        return out || s;
       };
-      return map[status] || map.queued;
+      const first = cleanOne(locs[0]);
+      const extraCount = Math.max(0, locs.length - 1);
+      const tooltip = locs.join(" | ");
+      return { primary: first, extraCount, tooltip };
     }
 
-    function statusBadgeClasses(status) {
-      if (status === "open") return "bg-emerald-50 text-emerald-700 border-emerald-200";
-      if (status === "closed") return "bg-slate-200 text-slate-700 border-slate-300";
-      return "bg-amber-50 text-amber-800 border-amber-200";
+    function formatDeadline(dl) {
+      if (!dl || dl.toLowerCase() === "not stated") {
+        return { kind: "missing", text: "Not stated", cls: "italic" };
+      }
+      if (dl.toLowerCase() === "rolling") {
+        return { kind: "rolling", text: "Rolling", cls: "bg-teal-50 text-teal-800 border-teal-200" };
+      }
+      const parsed = Date.parse(dl + "T00:00:00Z");
+      if (Number.isNaN(parsed)) return { kind: "date", text: dl, cls: "" };
+      const days = Math.ceil((parsed - Date.now()) / 86400000);
+      if (days < 0) return { kind: "passed", text: `${dl} (passed)`, cls: "bg-red-50 text-red-700 border-red-200" };
+      if (days < 14) return { kind: "soon", text: `${dl} (${days}d)`, cls: "bg-amber-50 text-amber-800 border-amber-200" };
+      return { kind: "ok", text: `${dl} (${days}d)`, cls: "bg-slate-100 text-slate-700 border-slate-200" };
     }
 
-    function upsertChip(evt) {
-      const key = evt.url || evt.source || evt.stage;
-      let label = key;
-      if (evt.url) {
-        try {
-          label = new URL(evt.url).hostname.replace(/^www\./, "");
-        } catch {
-          label = evt.url.slice(0, 32);
-        }
-      }
-      state.chips.set(key, { label, status: evt.status || "running", message: evt.message || "" });
-      const container = el("progressChips");
-      container.replaceChildren();
-      for (const chip of state.chips.values()) {
-        const span = elNode(
-          "span",
-          `inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-medium ${chipClasses(chip.status)}`,
-          `${chip.label} · ${chip.status}`
-        );
-        if (chip.message) span.title = chip.message;
-        container.appendChild(span);
-      }
+    function sourceMeta(type) {
+      const map = {
+        official_career_site: { label: "Official site", icon: "🏢", cls: "bg-teal-50 text-teal-800 border-teal-200" },
+        employer_ats: { label: "Employer ATS", icon: "⚙", cls: "bg-sky-50 text-sky-800 border-sky-200" },
+        job_platform: { label: "Job board", icon: "📋", cls: "bg-slate-100 text-slate-700 border-slate-300" },
+        other: { label: "Other", icon: "🔗", cls: "bg-slate-100 text-slate-600 border-slate-200" },
+      };
+      return map[type] || map.other;
     }
 
-    function finalizeStageChips() {
-      const stages = new Set(["profile", "discovery", "extraction", "normalise", "ranking", "verify"]);
-      for (const [k, chip] of state.chips.entries()) {
-        if (stages.has(k) && chip.status === "running") {
-          state.chips.set(k, { ...chip, status: "done" });
-        }
-      }
-      const container = el("progressChips");
-      container.replaceChildren();
-      for (const chip of state.chips.values()) {
-        const span = elNode(
-          "span",
-          `inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-medium ${chipClasses(chip.status)}`,
-          `${chip.label} · ${chip.status}`
-        );
-        if (chip.message) span.title = chip.message;
-        container.appendChild(span);
-      }
+    function extractionLabel(m) {
+      const map = {
+        deterministic: { label: "Deterministic", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+        hybrid: { label: "Hybrid-LLM", cls: "bg-sky-50 text-sky-800 border-sky-200" },
+        llm_assisted: { label: "LLM-assisted", cls: "bg-indigo-50 text-indigo-800 border-indigo-200" },
+        snippet_only: { label: "Snippet-only", cls: "bg-amber-50 text-amber-800 border-amber-200" },
+        tinyagent: { label: "TinyAgent", cls: "bg-purple-50 text-purple-800 border-purple-200" },
+      };
+      return map[m] || { label: m || "Deterministic", cls: "bg-slate-100 text-slate-700 border-slate-200" };
     }
 
-    function buildDetailRow(p) {
-      const tr = elNode("tr", "bg-slate-50/80");
-      const td = elNode("td", "px-4 py-3");
-      td.colSpan = 9;
+    function statusMeta(st) {
+      if (st === "open") return { label: "Open", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+      if (st === "closed") return { label: "Closed", cls: "bg-red-50 text-red-700 border-red-200" };
+      return { label: "Unverified", cls: "bg-amber-50 text-amber-800 border-amber-200" };
+    }
 
-      const wrap = elNode("div", "space-y-3 text-xs text-slate-700");
+    function scoreRing(score) {
+      const val = Math.round(score ?? 0);
+      const color = val >= 80 ? "#10b981" : val >= 60 ? "#0f766e" : "#94a3b8";
+      const r = 14;
+      const circ = 2 * Math.PI * r;
+      const offset = circ - (Math.max(0, Math.min(100, val)) / 100) * circ;
+      const wrap = node("div", "relative inline-flex items-center justify-center w-9 h-9 cursor-help");
+      wrap.title = "How this score is built: 42% skill overlap + 22% role fit + 12% eligibility + 12% location/mode + 6% duration/stipend + 6% source authority (+15 target boost, -10 US work-auth penalty for non-US prefs)";
 
-      const topRow = elNode("div", "flex flex-wrap items-center gap-2");
-      if (p.from_cache) {
-        topRow.appendChild(elNode("span", "px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium", "from cache"));
-      }
-      if (p.is_target_company) {
-        topRow.appendChild(elNode("span", "px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-medium", "target company boost"));
-      }
-      if (p.work_authorization_required) {
-        topRow.appendChild(elNode("span", "px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium", "work authorization noted"));
-      }
-      if (p.status_reason) {
-        topRow.appendChild(elNode("span", "px-2 py-0.5 rounded bg-slate-200 text-slate-700", `reason: ${p.status_reason}`));
-      }
-      if (topRow.childNodes.length) wrap.appendChild(topRow);
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("class", "w-9 h-9 -rotate-90");
+      svg.setAttribute("viewBox", "0 0 36 36");
+      const bg = document.createElementNS(svgNS, "circle");
+      bg.setAttribute("cx", "18"); bg.setAttribute("cy", "18"); bg.setAttribute("r", String(r));
+      bg.setAttribute("fill", "none"); bg.setAttribute("stroke", "var(--border)"); bg.setAttribute("stroke-width", "3");
+      const fg = document.createElementNS(svgNS, "circle");
+      fg.setAttribute("cx", "18"); fg.setAttribute("cy", "18"); fg.setAttribute("r", String(r));
+      fg.setAttribute("fill", "none"); fg.setAttribute("stroke", color); fg.setAttribute("stroke-width", "3");
+      fg.setAttribute("stroke-dasharray", String(circ));
+      fg.setAttribute("stroke-dashoffset", String(offset));
+      fg.setAttribute("stroke-linecap", "round");
+      svg.appendChild(bg); svg.appendChild(fg);
+      wrap.appendChild(svg);
+      wrap.appendChild(node("span", "absolute text-[10px] font-bold", String(val)));
+      return wrap;
+    }
 
-      const ratDiv = elNode("div");
-      ratDiv.appendChild(elNode("div", "font-semibold text-slate-800 mb-0.5", "Match Rationale"));
-      ratDiv.appendChild(elNode("p", "text-slate-700", p.match_rationale?.explanation || "not stated"));
-      wrap.appendChild(ratDiv);
+    function applyButton(p) {
+      const noDirect = p.status === "unverified" && (
+        !p.apply_url || p.apply_url === "not stated" || (p.extraction_method === "snippet_only" && p.source_type === "job_platform")
+      );
+      if (noDirect) {
+        const btn = node("button", "btn-secondary px-2.5 py-1 text-[11px] whitespace-nowrap", "Unverified");
+        btn.type = "button";
+        btn.disabled = true;
+        btn.title = "Snippet-only job board hit; no direct employer apply URL verified";
+        return btn;
+      }
+      const href = p.apply_url && p.apply_url !== "not stated" ? p.apply_url : p.preferred_source;
+      const a = node("a", "btn-primary px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap", "Apply");
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.addEventListener("click", (e) => e.stopPropagation());
+      const ext = node("span", null, "↗");
+      ext.setAttribute("aria-hidden", "true");
+      a.appendChild(ext);
+      return a;
+    }
 
-      const skillsGrid = elNode("div", "grid grid-cols-1 md:grid-cols-2 gap-3");
-      const matchedWrap = elNode("div");
-      matchedWrap.appendChild(elNode("div", "font-semibold text-slate-800 mb-1", "Matched Skills"));
-      const mList = elNode("div", "flex flex-wrap gap-1");
+    // Drawer
+    function openDrawer(p, triggerEl) {
+      state.lastTriggerEl = triggerEl || document.activeElement;
+      el("drawerCompany").textContent = (p.company && p.company !== "not stated" ? p.company : "Not stated") + (p.is_target_company ? "  ★ Target company" : "");
+      el("drawerTitle").textContent = p.role_title || "Not stated";
+
+      const body = el("drawerBody");
+      body.replaceChildren();
+
+      const topBadges = node("div", "flex flex-wrap items-center gap-2");
+      topBadges.appendChild(scoreRing(p.match_score));
+      const sm = statusMeta(p.status);
+      topBadges.appendChild(node("span", `pill ${sm.cls}`, `${sm.label} (${Math.round((p.confidence ?? 0) * 100)}%)`));
+      if (p.status_reason) topBadges.appendChild(node("span", "pill bg-slate-100 text-slate-700 border-slate-200", p.status_reason));
+      if (p.from_cache) topBadges.appendChild(node("span", "pill bg-indigo-50 text-indigo-700 border-indigo-200", "from cache"));
+      body.appendChild(topBadges);
+
+      const ratBox = node("div", "subtle-box p-3 space-y-1");
+      ratBox.appendChild(node("div", "font-semibold", "Match Rationale"));
+      ratBox.appendChild(node("p", null, p.match_rationale?.explanation || "Not stated"));
+      body.appendChild(ratBox);
+
+      const skGrid = node("div", "grid grid-cols-1 sm:grid-cols-2 gap-3");
+      const mBox = node("div");
+      mBox.appendChild(node("div", "font-semibold mb-1", "Matched skills"));
+      const mChips = node("div", "flex flex-wrap gap-1");
       const matched = p.match_rationale?.matched_skills || [];
-      if (matched.length === 0) mList.appendChild(elNode("span", "text-slate-400", "none"));
-      matched.forEach((s) => mList.appendChild(elNode("span", "px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200", s)));
-      matchedWrap.appendChild(mList);
+      if (!matched.length) mChips.appendChild(node("span", "italic", "None"));
+      matched.forEach((s) => mChips.appendChild(node("span", "pill bg-emerald-50 text-emerald-700 border-emerald-200", s)));
+      mBox.appendChild(mChips);
 
-      const missingWrap = elNode("div");
-      missingWrap.appendChild(elNode("div", "font-semibold text-slate-800 mb-1", "Missing Skills"));
-      const missList = elNode("div", "flex flex-wrap gap-1");
+      const missBox = node("div");
+      missBox.appendChild(node("div", "font-semibold mb-1", "Missing skills"));
+      const missChips = node("div", "flex flex-wrap gap-1");
       const missing = p.match_rationale?.missing_skills || [];
-      if (missing.length === 0) missList.appendChild(elNode("span", "text-slate-400", "none"));
-      missing.forEach((s) => missList.appendChild(elNode("span", "px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200", s)));
-      missingWrap.appendChild(missList);
+      if (!missing.length) missChips.appendChild(node("span", "italic", "None"));
+      missing.forEach((s) => missChips.appendChild(node("span", "pill bg-red-50 text-red-700 border-red-200", s)));
+      missBox.appendChild(missChips);
+      skGrid.appendChild(mBox); skGrid.appendChild(missBox);
+      body.appendChild(skGrid);
 
-      skillsGrid.appendChild(matchedWrap);
-      skillsGrid.appendChild(missingWrap);
-      wrap.appendChild(skillsGrid);
+      const eligWrap = node("div");
+      eligWrap.appendChild(node("div", "font-semibold mb-1", "Eligibility (verbatim)"));
+      const bq = node("blockquote", "subtle-box p-2.5 italic border-l-4", p.eligibility && p.eligibility !== "not stated" ? p.eligibility : "Not stated");
+      bq.style.borderLeftColor = "var(--primary)";
+      eligWrap.appendChild(bq);
+      if (p.work_authorization_required) {
+        eligWrap.appendChild(node("p", "text-[11px] text-amber-700 mt-1", `Work authorization noted: ${p.work_authorization_note || "US work authorization"}`));
+      }
+      body.appendChild(eligWrap);
 
-      const metaGrid = elNode("div", "grid grid-cols-1 md:grid-cols-3 gap-3 pt-1");
-      const eligBox = elNode("div");
-      eligBox.appendChild(elNode("div", "font-semibold text-slate-800", "Eligibility (verbatim)"));
-      eligBox.appendChild(elNode("div", "text-slate-600 break-words", p.eligibility || "not stated"));
+      const detailsGrid = node("div", "grid grid-cols-1 sm:grid-cols-2 gap-3");
+      const stCard = node("div", "subtle-box p-2.5 space-y-0.5");
+      stCard.appendChild(node("div", "font-semibold", "Stipend & Duration"));
+      const stStruct = p.stipend_structured && p.stipend_structured.min !== null
+        ? `${p.stipend_structured.currency || ""} ${p.stipend_structured.min}${p.stipend_structured.max && p.stipend_structured.max !== p.stipend_structured.min ? "–" + p.stipend_structured.max : ""}/${p.stipend_structured.period || ""}`
+        : null;
+      stCard.appendChild(node("div", null, `Formatted: ${p.stipend === "not stated" ? "Not stated" : p.stipend}`));
+      if (stStruct && p.stipend_structured?.raw) stCard.appendChild(node("div", "text-[11px]", `Raw: ${p.stipend_structured.raw}`));
+      stCard.appendChild(node("div", null, `Duration: ${p.duration === "not stated" ? "Not stated" : p.duration}`));
+      detailsGrid.appendChild(stCard);
 
-      const stipBox = elNode("div");
-      stipBox.appendChild(elNode("div", "font-semibold text-slate-800", "Stipend & Duration"));
-      stipBox.appendChild(elNode("div", "text-slate-600", `Stipend: ${p.stipend || "not stated"} | Duration: ${p.duration || "not stated"}`));
+      const dlCard = node("div", "subtle-box p-2.5 space-y-0.5");
+      dlCard.appendChild(node("div", "font-semibold", "Deadline & Retrieval"));
+      dlCard.appendChild(node("div", null, `Deadline: ${p.deadline === "not stated" ? "Not stated" : p.deadline}`));
+      if (p.deadline_evidence) dlCard.appendChild(node("div", "text-[11px] italic", `Evidence: "${p.deadline_evidence}"`));
+      dlCard.appendChild(node("div", "text-[11px]", `Retrieved: ${p.retrieved_at || "Not stated"}`));
+      detailsGrid.appendChild(dlCard);
+      body.appendChild(detailsGrid);
 
-      const dlBox = elNode("div");
-      dlBox.appendChild(elNode("div", "font-semibold text-slate-800", "Deadline & Retrieved"));
-      dlBox.appendChild(elNode("div", "text-slate-600", `Deadline: ${p.deadline || "not stated"}`));
-      dlBox.appendChild(elNode("div", "text-slate-500 text-[11px]", `Retrieved: ${p.retrieved_at || "not stated"}`));
+      // Provenance per field
+      const provDiv = node("div");
+      provDiv.appendChild(node("div", "font-semibold mb-1", "Field Provenance"));
+      const provRow = node("div", "flex flex-wrap gap-1.5");
+      Object.entries(p.field_provenance || {}).forEach(([k, v]) => {
+        if (v && v !== "not stated") {
+          provRow.appendChild(node("span", "pill bg-slate-100 text-slate-700 border-slate-200", `${k}: ${v.toUpperCase()}`));
+        }
+      });
+      if (!provRow.childNodes.length) provRow.appendChild(node("span", "italic", "No extracted provenance"));
+      provDiv.appendChild(provRow);
+      body.appendChild(provDiv);
 
-      metaGrid.appendChild(eligBox);
-      metaGrid.appendChild(stipBox);
-      metaGrid.appendChild(dlBox);
-      wrap.appendChild(metaGrid);
-
-      const urlsDiv = elNode("div");
-      urlsDiv.appendChild(elNode("div", "font-semibold text-slate-800 mb-1", "Source URLs (★ preferred)"));
-      const ul = elNode("ul", "space-y-0.5");
+      // All source URLs
+      const urlDiv = node("div");
+      urlDiv.appendChild(node("div", "font-semibold mb-1", "All Source URLs (★ preferred)"));
+      const ul = node("ul", "space-y-1");
       (p.all_source_urls || [p.source_url]).forEach((u) => {
-        const li = elNode("li", "flex items-center gap-1 break-all");
+        let dom = u;
+        try { dom = new URL(u).hostname.replace(/^www\./, ""); } catch {}
+        const li = node("li", "flex items-center gap-1.5 break-all");
         const isPref = u === p.preferred_source;
-        li.appendChild(elNode("span", isPref ? "text-amber-500 font-bold" : "text-slate-300", isPref ? "★" : "•"));
-        const a = elNode("a", "text-blue-600 hover:underline", u);
-        a.href = u;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        li.appendChild(node("span", isPref ? "text-amber-500 font-bold" : "", isPref ? "★" : "•"));
+        li.appendChild(node("span", "pill bg-slate-100 text-slate-700 border-slate-200", dom));
+        const a = node("a", "underline hover:opacity-80", u);
+        a.style.color = "var(--primary)";
+        a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer";
         li.appendChild(a);
         ul.appendChild(li);
       });
-      urlsDiv.appendChild(ul);
-      wrap.appendChild(urlsDiv);
+      urlDiv.appendChild(ul);
+      body.appendChild(urlDiv);
 
-      td.appendChild(wrap);
-      tr.appendChild(td);
-      return tr;
+      const foot = node("div", "pt-3 border-t flex justify-end", "");
+      foot.style.borderColor = "var(--border)";
+      foot.appendChild(applyButton(p));
+      body.appendChild(foot);
+
+      el("drawerBackdrop").classList.remove("hidden");
+      el("detailDrawer").classList.remove("hidden");
+      el("detailDrawer").focus();
     }
 
-    function buildRow(p, idx) {
-      const tr = elNode("tr", "hover:bg-slate-50 cursor-pointer");
-      tr.addEventListener("click", (e) => {
-        if (e.target.closest("a")) return;
-        if (state.expandedIdx.has(idx)) state.expandedIdx.delete(idx);
-        else state.expandedIdx.add(idx);
-        renderTables();
-      });
-
-      tr.appendChild(elNode("td", "py-2.5 px-3 font-semibold text-slate-900", Math.round(p.match_score ?? 0)));
-      tr.appendChild(elNode("td", "py-2.5 px-3 font-medium text-slate-800", p.company || "not stated"));
-      tr.appendChild(elNode("td", "py-2.5 px-3 text-slate-700", p.role_title || "not stated"));
-      tr.appendChild(elNode("td", "py-2.5 px-3 text-slate-600", `${p.location || "not stated"} / ${p.work_mode || "not stated"}`));
-      tr.appendChild(elNode("td", "py-2.5 px-3 text-slate-600", p.deadline || "not stated"));
-
-      const statusTd = elNode("td", "py-2.5 px-3");
-      statusTd.appendChild(elNode("span", `px-2 py-0.5 rounded-full border text-[11px] font-medium ${statusBadgeClasses(p.status)}`, p.status || "unverified"));
-      tr.appendChild(statusTd);
-
-      const srcTd = elNode("td", "py-2.5 px-3");
-      srcTd.appendChild(elNode("span", "px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px]", p.source_type || "other"));
-      tr.appendChild(srcTd);
-
-      const methTd = elNode("td", "py-2.5 px-3");
-      methTd.appendChild(elNode("span", "px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px]", p.extraction_method || "deterministic"));
-      tr.appendChild(methTd);
-
-      const applyTd = elNode("td", "py-2.5 px-3");
-      const applyHref = p.apply_url && p.apply_url !== "not stated" ? p.apply_url : p.preferred_source;
-      if (applyHref) {
-        const a = elNode("a", "text-blue-600 hover:underline font-medium", "Apply ↗");
-        a.href = applyHref;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        applyTd.appendChild(a);
-      } else {
-        applyTd.appendChild(elNode("span", "text-slate-400", "not stated"));
+    function closeDrawer() {
+      el("drawerBackdrop").classList.add("hidden");
+      el("detailDrawer").classList.add("hidden");
+      if (state.lastTriggerEl && typeof state.lastTriggerEl.focus === "function") {
+        state.lastTriggerEl.focus();
       }
-      tr.appendChild(applyTd);
+    }
+    el("closeDrawerBtn").addEventListener("click", closeDrawer);
+    el("drawerBackdrop").addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !el("detailDrawer").classList.contains("hidden")) closeDrawer();
+    });
 
-      return tr;
+    // Filters, sorting, summary, top-3, and table rendering
+    function updateFilterCounts() {
+      const counts = { open: 0, unverified: 0, closed: 0 };
+      state.results.forEach((p) => { counts[p.status] = (counts[p.status] || 0) + 1; });
+      const sel = el("filterStatus");
+      sel.options[0].textContent = `Open (${counts.open})`;
+      sel.options[1].textContent = `Unverified (${counts.unverified})`;
+      sel.options[2].textContent = `Open + Unverified (${counts.open + counts.unverified})`;
+      sel.options[3].textContent = `Closed (${counts.closed})`;
     }
 
-    function renderTables() {
-      const txt = el("filterText").value.trim().toLowerCase();
-      const fStatus = el("filterStatus").value;
-      const fSource = el("filterSource").value;
-      const fMode = el("filterWorkMode").value;
-      const fMin = Number(el("filterMinScore").value || 0);
+    function renderActiveFilterChips() {
+      const row = el("activeFiltersRow");
+      row.replaceChildren();
+      const chips = [];
+      const txt = el("filterText").value.trim();
+      const st = el("filterStatus").value;
+      const src = el("filterSource").value;
+      const wm = el("filterWorkMode").value;
+      const minS = Number(el("filterMinScore").value || 0);
+      const tgtOnly = el("filterTargetOnly").checked;
 
-      const matchesFilter = (p) => {
-        if (fStatus && p.status !== fStatus) return false;
-        if (fSource && p.source_type !== fSource) return false;
-        if (fMode && p.work_mode !== fMode) return false;
-        if ((p.match_score ?? 0) < fMin) return false;
+      if (txt) chips.push({ label: `Search: "${txt}"`, clear: () => { el("filterText").value = ""; } });
+      if (st !== "open") chips.push({ label: `Status: ${st}`, clear: () => { el("filterStatus").value = "open"; } });
+      if (src) chips.push({ label: `Source: ${sourceMeta(src).label}`, clear: () => { el("filterSource").value = ""; } });
+      if (wm) chips.push({ label: `Mode: ${wm}`, clear: () => { el("filterWorkMode").value = ""; } });
+      if (minS > 0) chips.push({ label: `Min score: ${minS}`, clear: () => { el("filterMinScore").value = "0"; el("minScoreVal").textContent = "0"; } });
+      if (tgtOnly) chips.push({ label: "Target companies only", clear: () => { el("filterTargetOnly").checked = false; } });
+
+      if (!chips.length) { row.classList.add("hidden"); return; }
+      row.classList.remove("hidden");
+      chips.forEach((c) => {
+        const span = node("span", "pill", "");
+        span.style.background = "var(--primary-soft)";
+        span.style.color = "var(--primary)";
+        span.appendChild(node("span", null, c.label));
+        const b = node("button", "ml-1 font-bold", "×");
+        b.type = "button";
+        b.addEventListener("click", () => { c.clear(); renderResults(); });
+        span.appendChild(b);
+        row.appendChild(span);
+      });
+      const clearAll = node("button", "text-xs underline ml-1", "Clear all");
+      clearAll.type = "button";
+      clearAll.style.color = "var(--primary)";
+      clearAll.addEventListener("click", () => {
+        el("filterText").value = "";
+        el("filterStatus").value = "open";
+        el("filterSource").value = "";
+        el("filterWorkMode").value = "";
+        el("filterMinScore").value = "0";
+        el("minScoreVal").textContent = "0";
+        el("filterTargetOnly").checked = false;
+        renderResults();
+      });
+      row.appendChild(clearAll);
+    }
+
+    function renderSummaryAndTop3(payload) {
+      const all = state.results;
+      const openRows = all.filter((p) => p.status === "open");
+      const unvRows = all.filter((p) => p.status === "unverified");
+      const closedRows = all.filter((p) => p.status === "closed");
+      const active = all.filter((p) => p.status !== "closed");
+      const avg = active.length ? (active.reduce((a, b) => a + (b.match_score || 0), 0) / active.length).toFixed(1) : "—";
+
+      el("statTotal").textContent = String(all.length);
+      el("statOpen").textContent = String(openRows.length);
+      el("statUnverified").textContent = `Unverified: ${unvRows.length}`;
+      el("statClosed").textContent = String(closedRows.length);
+      el("statAvgScore").textContent = avg === "—" ? "—" : `${avg}`;
+
+      const cov = payload?.coverage || {};
+      const fails = payload?.failed_sources || [];
+      el("statSources").textContent = String(cov.total_discovered ?? all.length);
+      el("statFailed").textContent = `Failed: ${fails.length}`;
+
+      const latestRet = all[0]?.retrieved_at;
+      if (latestRet) {
+        const d = new Date(latestRet);
+        el("statRetrieved").textContent = `Retrieved: ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      }
+
+      // Top 3 active cards
+      const top3 = active.slice(0, 3);
+      const sec = el("topMatchesSection");
+      const grid = el("topMatchesGrid");
+      grid.replaceChildren();
+      if (!top3.length) { sec.classList.add("hidden"); return; }
+      sec.classList.remove("hidden");
+
+      top3.forEach((p) => {
+        const card = node("article", "surface p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer hover:opacity-95");
+        card.tabIndex = 0;
+        card.addEventListener("click", () => openDrawer(p, card));
+        card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDrawer(p, card); } });
+
+        const top = node("div", "flex items-start justify-between gap-2");
+        const meta = node("div", "min-w-0");
+        const compRow = node("div", "flex items-center gap-1.5 text-xs font-semibold truncate");
+        compRow.appendChild(node("span", "truncate", p.company === "not stated" ? "Not stated" : p.company));
+        if (p.is_target_company) compRow.appendChild(node("span", "pill bg-amber-50 text-amber-800 border-amber-200", "★ Target"));
+        meta.appendChild(compRow);
+        meta.appendChild(node("h3", "text-sm font-bold leading-snug line-clamp-2 mt-0.5", displayRole(p.role_title)));
+        top.appendChild(meta);
+        top.appendChild(scoreRing(p.match_score));
+        card.appendChild(top);
+
+        card.appendChild(node("p", "text-xs line-clamp-2", p.match_rationale?.explanation || "No rationale provided."));
+
+        const foot = node("div", "flex items-center justify-between gap-2 pt-1");
+        const skWrap = node("div", "flex flex-wrap gap-1 min-w-0");
+        (p.match_rationale?.matched_skills || []).slice(0, 3).forEach((s) => {
+          skWrap.appendChild(node("span", "pill bg-emerald-50 text-emerald-700 border-emerald-200", s));
+        });
+        foot.appendChild(skWrap);
+        foot.appendChild(applyButton(p));
+        card.appendChild(foot);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderResults() {
+      updateFilterCounts();
+      renderActiveFilterChips();
+
+      const txt = el("filterText").value.trim().toLowerCase();
+      const stFilter = el("filterStatus").value;
+      const srcFilter = el("filterSource").value;
+      const wmFilter = el("filterWorkMode").value;
+      const minScore = Number(el("filterMinScore").value || 0);
+      const targetOnly = el("filterTargetOnly").checked;
+
+      let rows = state.results.filter((p) => {
+        if (stFilter === "active") {
+          if (p.status === "closed") return false;
+        } else if (stFilter && p.status !== stFilter) {
+          return false;
+        }
+        if (srcFilter && p.source_type !== srcFilter) return false;
+        if (wmFilter && p.work_mode !== wmFilter) return false;
+        if ((p.match_score ?? 0) < minScore) return false;
+        if (targetOnly && !p.is_target_company) return false;
         if (txt) {
-          const hay = `${p.company} ${p.role_title} ${p.location}`.toLowerCase();
+          const hay = `${p.company} ${p.role_title} ${p.location} ${(p.locations || []).join(" ")}`.toLowerCase();
           if (!hay.includes(txt)) return false;
         }
         return true;
-      };
+      });
 
-      const filtered = state.results.map((p, i) => ({ p, i })).filter(({ p }) => matchesFilter(p));
-      const activeRows = fStatus === "closed" ? filtered : filtered.filter(({ p }) => p.status !== "closed");
-      const closedRows = fStatus === "closed" ? [] : filtered.filter(({ p }) => p.status === "closed");
+      const dir = state.sortDir === "asc" ? 1 : -1;
+      rows = rows.slice().sort((a, b) => {
+        const k = state.sortKey;
+        if (k === "match_score") return ((a.match_score ?? 0) - (b.match_score ?? 0)) * dir;
+        return String(a[k] || "").localeCompare(String(b[k] || "")) * dir;
+      });
 
+      const visible = rows.slice(0, state.visibleLimit);
       const tbody = el("resultsTbody");
+      const mCards = el("mobileCards");
       tbody.replaceChildren();
-      if (activeRows.length === 0) {
-        const tr = elNode("tr");
-        const td = elNode("td", "py-6 text-center text-slate-400", state.results.length ? "No postings match current filters." : "No results yet.");
+      mCards.replaceChildren();
+
+      if (!visible.length) {
+        const msg = state.results.length
+          ? "No postings match your current filters. Try switching Status to 'Open + Unverified' or clearing filters."
+          : "No run yet. Configure your profile on the left and click Find Internships.";
+        const tr = node("tr");
+        const td = node("td", "py-10 px-4 text-center text-xs", msg);
         td.colSpan = 9;
         tr.appendChild(td);
         tbody.appendChild(tr);
-      } else {
-        for (const { p, i } of activeRows) {
-          tbody.appendChild(buildRow(p, i));
-          if (state.expandedIdx.has(i)) tbody.appendChild(buildDetailRow(p));
-        }
+        mCards.appendChild(node("div", "p-6 text-center text-xs", msg));
+        el("loadMoreWrap").classList.add("hidden");
+        return;
       }
 
-      const closedWrap = el("closedToggleWrap");
-      const closedTbody = el("closedTbody");
-      closedTbody.replaceChildren();
-      if (closedRows.length > 0) {
-        closedWrap.classList.remove("hidden");
-        el("closedToggleLabel").textContent = `Closed (${closedRows.length})`;
-        for (const { p, i } of closedRows) {
-          closedTbody.appendChild(buildRow(p, i));
-          if (state.expandedIdx.has(i)) closedTbody.appendChild(buildDetailRow(p));
+      visible.forEach((p) => {
+        // Desktop row
+        const tr = node("tr", "zebra-row cursor-pointer");
+        tr.tabIndex = 0;
+        tr.addEventListener("click", () => openDrawer(p, tr));
+        tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDrawer(p, tr); } });
+
+        const tdScore = node("td", "px-3");
+        tdScore.appendChild(scoreRing(p.match_score));
+        tr.appendChild(tdScore);
+
+        const tdComp = node("td", "px-3");
+        const compWrap = node("div", "flex items-center gap-2");
+        const compText = p.company && p.company !== "not stated" ? p.company : "Not stated";
+        const avatar = node("span", "w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0", compText[0].toUpperCase());
+        avatar.style.background = "var(--primary-soft)";
+        avatar.style.color = "var(--primary)";
+        compWrap.appendChild(avatar);
+        compWrap.appendChild(node("span", "font-semibold truncate max-w-[140px]", compText));
+        if (p.is_target_company) {
+          const star = node("span", "text-amber-500 font-bold", "★");
+          star.title = "User-supplied target company";
+          compWrap.appendChild(star);
         }
+        tdComp.appendChild(compWrap);
+        tr.appendChild(tdComp);
+
+        const tdRole = node("td", "px-3 max-w-[240px]");
+        const roleEl = node("div", "font-medium line-clamp-2", displayRole(p.role_title));
+        roleEl.title = p.role_title || "Not stated";
+        tdRole.appendChild(roleEl);
+        tr.appendChild(tdRole);
+
+        const tdLoc = node("td", "px-3 max-w-[190px]");
+        const loc = cleanLocationDisplay(p);
+        const locTop = node("div", "flex items-center gap-1 flex-wrap");
+        const locSpan = node("span", "truncate max-w-[130px]", loc.primary);
+        locSpan.title = loc.tooltip;
+        locTop.appendChild(locSpan);
+        if (loc.extraCount > 0) {
+          const morePill = node("span", "pill bg-slate-100 text-slate-700 border-slate-200 cursor-help", `+${loc.extraCount} more`);
+          morePill.title = loc.tooltip;
+          locTop.appendChild(morePill);
+        }
+        tdLoc.appendChild(locTop);
+        const wmText = p.work_mode && p.work_mode !== "not stated" ? p.work_mode : "Not stated";
+        tdLoc.appendChild(node("span", "pill mt-1 bg-slate-100 text-slate-700 border-slate-200", wmText));
+        tr.appendChild(tdLoc);
+
+        const tdDl = node("td", "px-3 whitespace-nowrap");
+        const dl = formatDeadline(p.deadline);
+        if (dl.kind === "missing") tdDl.appendChild(node("span", "italic", dl.text)).style.color = "var(--text-muted)";
+        else tdDl.appendChild(node("span", `pill ${dl.cls}`, dl.text));
+        tr.appendChild(tdDl);
+
+        const tdSt = node("td", "px-3 whitespace-nowrap");
+        const sm = statusMeta(p.status);
+        const stPill = node("span", `pill cursor-help ${sm.cls}`, sm.label);
+        stPill.title = `${p.status_reason || p.status} · confidence ${Math.round((p.confidence ?? 0) * 100)}%`;
+        tdSt.appendChild(stPill);
+        tr.appendChild(tdSt);
+
+        const tdSrc = node("td", "px-3 whitespace-nowrap");
+        const srcM = sourceMeta(p.source_type);
+        tdSrc.appendChild(node("span", `pill ${srcM.cls}`, `${srcM.icon} ${srcM.label}`));
+        tr.appendChild(tdSrc);
+
+        const tdExt = node("td", "px-3 whitespace-nowrap");
+        const extM = extractionLabel(p.extraction_method);
+        tdExt.appendChild(node("span", `pill ${extM.cls}`, extM.label));
+        tr.appendChild(tdExt);
+
+        const tdApp = node("td", "px-3 text-right whitespace-nowrap");
+        tdApp.appendChild(applyButton(p));
+        tr.appendChild(tdApp);
+        tbody.appendChild(tr);
+
+        // Mobile card
+        const mCard = node("div", "p-3 rounded-lg border space-y-2 cursor-pointer", "");
+        mCard.style.borderColor = "var(--border)";
+        mCard.addEventListener("click", () => openDrawer(p, mCard));
+        const mTop = node("div", "flex items-start justify-between gap-2");
+        const mInfo = node("div", "min-w-0");
+        mInfo.appendChild(node("div", "text-xs font-bold truncate", `${compText}${p.is_target_company ? " ★" : ""}`));
+        mInfo.appendChild(node("div", "text-xs font-medium line-clamp-2", displayRole(p.role_title)));
+        mTop.appendChild(mInfo);
+        mTop.appendChild(scoreRing(p.match_score));
+        mCard.appendChild(mTop);
+        const mMid = node("div", "flex flex-wrap items-center gap-1.5 text-[11px]");
+        mMid.appendChild(node("span", `pill ${sm.cls}`, sm.label));
+        mMid.appendChild(node("span", "pill bg-slate-100 text-slate-700 border-slate-200", `${loc.primary} · ${wmText}`));
+        if (dl.kind !== "missing") mMid.appendChild(node("span", `pill ${dl.cls}`, dl.text));
+        mCard.appendChild(mMid);
+        const mBot = node("div", "flex justify-end");
+        mBot.appendChild(applyButton(p));
+        mCard.appendChild(mBot);
+        mCards.appendChild(mCard);
+      });
+
+      if (rows.length > state.visibleLimit) {
+        el("loadMoreWrap").classList.remove("hidden");
+        el("loadMoreBtn").textContent = `Load more (${rows.length - state.visibleLimit} remaining)`;
       } else {
-        closedWrap.classList.add("hidden");
+        el("loadMoreWrap").classList.add("hidden");
       }
     }
 
-    function renderPanels(payload) {
-      const cov = payload.coverage || {};
-      const covBox = el("coverageStats");
-      covBox.replaceChildren();
-      const cats = cov.counts_by_source_type || {};
-      const catText = Object.entries(cats).map(([k, v]) => `${k}: ${v}`).join(" | ") || "none";
-      const filt = payload.filtered_out || cov.filtered_out || {};
-      const filtText = Object.entries(filt).map(([k, v]) => `${k}: ${v}`).join(", ") || "none";
+    el("loadMoreBtn").addEventListener("click", () => {
+      state.visibleLimit += 25;
+      renderResults();
+    });
 
-      covBox.appendChild(elNode("div", null, `Discovered URLs: ${cov.total_discovered ?? 0} | Extracted: ${cov.total_extracted ?? 0} | Duplicates merged: ${payload.duplicates_merged ?? 0}`));
-      covBox.appendChild(elNode("div", null, `By source type: ${catText}`));
-      covBox.appendChild(elNode("div", null, `Filtered out: ${filtText}`));
-
-      const fails = payload.failed_sources || [];
-      const failBox = el("failedSourcesBox");
-      const failList = el("failedSourcesList");
-      failList.replaceChildren();
-      if (fails.length > 0) {
-        failBox.classList.remove("hidden");
-        fails.forEach((f) => {
-          failList.appendChild(elNode("li", "break-all", `[${f.reason}] (${f.source_type}) ${f.url} — ${f.detail || ""}`));
-        });
+    el("densityToggleBtn").addEventListener("click", () => {
+      const tbl = el("resultsTable");
+      if (state.density === "comfortable") {
+        state.density = "compact";
+        tbl.classList.replace("density-comfortable", "density-compact");
+        el("densityToggleBtn").textContent = "Comfortable";
       } else {
-        failBox.classList.add("hidden");
+        state.density = "comfortable";
+        tbl.classList.replace("density-compact", "density-comfortable");
+        el("densityToggleBtn").textContent = "Compact";
       }
+    });
 
+    document.querySelectorAll("th[data-sort]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (state.sortKey === key) state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+        else { state.sortKey = key; state.sortDir = key === "match_score" ? "desc" : "asc"; }
+        document.querySelectorAll("th[data-sort] .sort-arrow").forEach((s) => { s.textContent = ""; });
+        th.querySelector(".sort-arrow").textContent = state.sortDir === "desc" ? "↓" : "↑";
+        renderResults();
+      });
+    });
+
+    ["filterText", "filterStatus", "filterSource", "filterWorkMode", "filterTargetOnly"].forEach((id) => {
+      el(id).addEventListener("input", () => { state.visibleLimit = 25; renderResults(); });
+      el(id).addEventListener("change", () => { state.visibleLimit = 25; renderResults(); });
+    });
+    el("filterMinScore").addEventListener("input", (e) => {
+      el("minScoreVal").textContent = e.target.value;
+      state.visibleLimit = 25;
+      renderResults();
+    });
+
+    function renderInsightPanels(payload) {
+      const cov = payload.coverage || {};
       const led = payload.ledger || {};
       const prov = cov.provenance_pct || {};
-      const detPct = ((prov.ats_api || 0) + (prov.ats_slug || 0) + (prov.jsonld || 0) + (prov.h1 || 0) + (prov.page_title || 0) + (prov.regex || 0)).toFixed(1);
-      const ledBox = el("ledgerPanel");
-      ledBox.replaceChildren();
-      ledBox.appendChild(elNode("div", "font-medium text-slate-800", led.summary_banner || `TinyFish: ${led.tinyfish_searches ?? 0} searches, ${led.tinyfish_pages_fetched ?? 0} pages, ${led.tinyagent_steps ?? 0} agent steps | Gemini: ${led.gemini_calls ?? 0} calls`));
-      ledBox.appendChild(elNode("div", null, `Gemini tokens: in=${led.gemini_input_tokens ?? 0}, out=${led.gemini_output_tokens ?? 0} | Estimated USD: $${Number(led.estimated_usd ?? 0).toFixed(5)}`));
-      ledBox.appendChild(elNode("div", null, `Deterministic field share: ${detPct}% (LLM: ${(prov.llm || 0).toFixed(1)}%, Snippet: ${(prov.snippet || 0).toFixed(1)}%)`));
-      ledBox.appendChild(elNode("div", "text-slate-500", `Daily total: ${led.daily_tinyfish_pages_fetched ?? 0}/900 pages | $${Number(led.daily_estimated_usd ?? 0).toFixed(5)} USD`));
+      const detPct = ((prov.ats_api || 0) + (prov.ats_slug || 0) + (prov.jsonld || 0) + (prov.h1 || 0) + (prov.page_title || 0) + (prov.regex || 0));
+
+      const tvl = el("tinyfishVsLlmBody");
+      tvl.replaceChildren();
+      const grid = node("div", "grid grid-cols-1 sm:grid-cols-2 gap-3");
+
+      const tfCard = node("div", "p-3 rounded-lg border-2 space-y-1");
+      tfCard.style.borderColor = "var(--primary)";
+      tfCard.style.background = "var(--primary-soft)";
+      tfCard.appendChild(node("div", "font-bold text-xs", "TinyFish Live Web Work"));
+      tfCard.appendChild(node("div", "text-lg font-bold", `${led.tinyfish_pages_fetched ?? 0} pages · ${led.tinyfish_searches ?? 0} searches`));
+      tfCard.appendChild(node("div", "text-[11px]", `TinyAgent steps: ${led.tinyagent_steps ?? 0} | Daily pages: ${led.daily_tinyfish_pages_fetched ?? 0}/900`));
+      grid.appendChild(tfCard);
+
+      const llmCard = node("div", "subtle-box p-3 space-y-1");
+      llmCard.appendChild(node("div", "font-semibold text-xs", "Gemini LLM Fallback"));
+      llmCard.appendChild(node("div", "text-lg font-bold", `${led.gemini_calls ?? 0} calls`));
+      llmCard.appendChild(node("div", "text-[11px]", `Tokens: in=${led.gemini_input_tokens ?? 0}, out=${led.gemini_output_tokens ?? 0} | Est: $${Number(led.estimated_usd ?? 0).toFixed(5)}`));
+      grid.appendChild(llmCard);
+      tvl.appendChild(grid);
+
+      const barWrap = node("div", "space-y-1");
+      barWrap.appendChild(node("div", "flex justify-between text-[11px] font-medium", ""));
+      barWrap.firstChild.appendChild(node("span", null, `Share of fields filled deterministically: ${detPct.toFixed(1)}%`));
+      barWrap.firstChild.appendChild(node("span", null, `LLM: ${(prov.llm || 0).toFixed(1)}%`));
+      const track = node("div", "w-full h-2.5 rounded-full overflow-hidden flex", "");
+      track.style.background = "var(--bg-subtle)";
+      const segDet = node("div", "h-full");
+      segDet.style.width = `${Math.min(100, detPct)}%`;
+      segDet.style.background = "var(--primary)";
+      const segLlm = node("div", "h-full bg-indigo-400");
+      segLlm.style.width = `${Math.min(100 - detPct, prov.llm || 0)}%`;
+      track.appendChild(segDet); track.appendChild(segLlm);
+      barWrap.appendChild(track);
+      tvl.appendChild(barWrap);
+
+      // Coverage CSS bars
+      const covBody = el("coverageBody");
+      covBody.replaceChildren();
+      const cats = cov.counts_by_source_type || {};
+      const maxCat = Math.max(1, ...Object.values(cats));
+      const bars = node("div", "space-y-1.5");
+      ["official_career_site", "employer_ats", "job_platform", "other"].forEach((k) => {
+        const val = cats[k] || 0;
+        const row = node("div", "flex items-center gap-2");
+        row.appendChild(node("span", "w-28 shrink-0 text-[11px]", sourceMeta(k).label));
+        const bg = node("div", "flex-1 h-2 rounded-full overflow-hidden");
+        bg.style.background = "var(--bg-subtle)";
+        const fill = node("div", "h-full rounded-full");
+        fill.style.width = `${(val / maxCat) * 100}%`;
+        fill.style.background = "var(--primary)";
+        bg.appendChild(fill);
+        row.appendChild(bg);
+        row.appendChild(node("span", "w-6 text-right font-semibold text-[11px]", String(val)));
+        bars.appendChild(row);
+      });
+      covBody.appendChild(bars);
+
+      const filt = payload.filtered_out || cov.filtered_out || {};
+      const filtStr = Object.entries(filt).map(([k, v]) => `${k}: ${v}`).join(", ") || "none";
+      covBody.appendChild(node("div", "text-[11px]", `Duplicates merged: ${payload.duplicates_merged ?? 0} | Filtered out: ${filtStr}`));
+
+      const fails = payload.failed_sources || [];
+      if (fails.length) {
+        const fList = node("ul", "max-h-32 overflow-y-auto space-y-1 pt-2 border-t text-[11px]");
+        fList.style.borderColor = "var(--border)";
+        fails.forEach((f) => fList.appendChild(node("li", "break-all", `[${f.reason}] ${f.url} — ${f.detail || ""}`)));
+        covBody.appendChild(fList);
+      }
+    }
+
+    function showBanner(kind, message, actions) {
+      const box = el("alertBanner");
+      box.replaceChildren();
+      box.classList.remove("hidden");
+      box.style.borderColor = kind === "error" ? "#ef4444" : "#f59e0b";
+      box.appendChild(node("p", "text-xs sm:text-sm font-medium flex-1", message));
+      const actWrap = node("div", "flex items-center gap-2");
+      (actions || []).forEach((act) => {
+        const b = node("button", "btn-secondary px-2.5 py-1 text-xs font-medium", act.label);
+        b.type = "button";
+        b.addEventListener("click", act.onClick);
+        actWrap.appendChild(b);
+      });
+      const dismiss = node("button", "text-xs px-2 py-1 opacity-70 hover:opacity-100", "Dismiss");
+      dismiss.type = "button";
+      dismiss.addEventListener("click", () => box.classList.add("hidden"));
+      actWrap.appendChild(dismiss);
+      box.appendChild(actWrap);
+    }
+
+    function showSkeleton() {
+      const tbody = el("resultsTbody");
+      tbody.replaceChildren();
+      for (let i = 0; i < 6; i++) {
+        const tr = node("tr");
+        for (let c = 0; c < 9; c++) {
+          const td = node("td", "px-3 py-3");
+          td.appendChild(node("div", "skeleton h-3 w-full"));
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+    }
+
+    function applyStageUpdate(evt) {
+      const st = evt.stage || "";
+      const msg = evt.message || "";
+      if (st === "profile" || st === "discovery") {
+        state.stepState.set("profile", { status: "running", count: evt.total_discovered ? `${evt.total_discovered} URLs` : "" });
+        el("progressBar").style.width = "20%";
+      } else if (st === "extraction") {
+        state.stepState.set("profile", { ...state.stepState.get("profile"), status: "done" });
+        state.stepState.set("fetch", { status: "running", count: msg.match(/\d+/)?.[0] ? `${msg.match(/\d+/)[0]} pages` : "" });
+        state.stepState.set("extract", { status: "running", count: "" });
+        el("progressBar").style.width = "48%";
+      } else if (st === "normalise") {
+        state.stepState.set("fetch", { ...state.stepState.get("fetch"), status: "done" });
+        state.stepState.set("extract", { ...state.stepState.get("extract"), status: "done" });
+        state.stepState.set("normalise", { status: "running", count: "" });
+        el("progressBar").style.width = "68%";
+      } else if (st === "ranking") {
+        state.stepState.set("normalise", { ...state.stepState.get("normalise"), status: "done" });
+        state.stepState.set("rank", { status: "running", count: "" });
+        el("progressBar").style.width = "82%";
+      } else if (st === "verify") {
+        state.stepState.set("rank", { ...state.stepState.get("rank"), status: "done" });
+        state.stepState.set("verify", { status: "running", count: "" });
+        el("progressBar").style.width = "92%";
+      }
+      if (evt.url) {
+        state.sources.set(evt.url, { url: evt.url, status: evt.status, message: msg });
+        renderSourcesPanel(false);
+      }
+      renderStepper();
     }
 
     async function streamRun(body) {
@@ -658,9 +1491,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      if (!resp.ok || !resp.body) {
-        throw new Error(`HTTP ${resp.status} starting run`);
-      }
+      if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status} starting run`);
 
       const reader = resp.body.getReader();
       const decoder = new TextDecoder();
@@ -676,7 +1507,7 @@
 
         for (const chunk of chunks) {
           let evtName = "message";
-          let dataLines = [];
+          const dataLines = [];
           for (const line of chunk.split("\n")) {
             if (line.startsWith("event:")) evtName = line.slice(6).trim();
             else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
@@ -685,11 +1516,10 @@
           const parsed = JSON.parse(dataLines.join("\n"));
           if (evtName === "progress") {
             el("overallProgress").textContent = parsed.message || `${parsed.stage}: ${parsed.status}`;
-            upsertChip(parsed);
+            applyStageUpdate(parsed);
           } else if (evtName === "error") {
             throw new Error(parsed.message || "Pipeline error");
           } else if (evtName === "result") {
-            finalizeStageChips();
             finalPayload = parsed;
           }
         }
@@ -697,21 +1527,14 @@
       return finalPayload;
     }
 
-    function readFormPayload(overrideProfileText, overrideMode) {
+    function readFormPayload(overrideProfile, overrideMode) {
+      commitCompanyInput();
       const mode = overrideMode || document.querySelector('input[name="mode"]:checked')?.value || "hybrid";
-      const targets = el("targetCompanies").value
-        .split(/[\n,]+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const domains = el("prefDomains").value
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-
+      const domains = el("prefDomains").value.split(",").map((s) => s.trim()).filter(Boolean);
       return {
         mode,
-        profile_text: overrideProfileText !== undefined ? overrideProfileText : el("profileText").value.trim(),
-        target_companies: mode === "discover" ? [] : targets,
+        profile_text: overrideProfile !== undefined ? overrideProfile : el("profileText").value.trim(),
+        target_companies: mode === "discover" ? [] : [...state.targetCompanies],
         preferences: {
           location: el("prefLocation").value.trim() || null,
           work_mode: el("prefWorkMode").value || null,
@@ -727,52 +1550,82 @@
     el("searchForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (state.running) return;
-      hideBanner();
-
+      el("alertBanner").classList.add("hidden");
       const body = readFormPayload();
-      if ((body.mode === "target" || body.mode === "hybrid") && body.target_companies.length === 0) {
-        showBanner("error", `Please enter at least one target company name or URL for '${body.mode}' mode.`);
-        return;
+
+      let valid = true;
+      if (!body.profile_text && !body.resume_text) {
+        el("profileError").textContent = "Please enter your student profile or paste a resume.";
+        el("profileError").classList.remove("hidden");
+        valid = false;
       }
+      if ((body.mode === "target" || body.mode === "hybrid") && body.target_companies.length === 0) {
+        el("targetError").textContent = body.mode === "target"
+          ? "Add at least one target company name or URL for Target mode."
+          : "Add at least one target company chip for Hybrid mode, or switch to Discover for me.";
+        el("targetError").classList.remove("hidden");
+        valid = false;
+      }
+      if (!valid) return;
 
       state.running = true;
-      state.chips.clear();
-      state.expandedIdx.clear();
-      el("progressChips").replaceChildren();
+      state.visibleLimit = 25;
+      resetStepper();
+      showSkeleton();
       el("runBtn").disabled = true;
-      el("runBtn").textContent = "Running...";
-      el("overallProgress").textContent = "Starting pipeline...";
+      el("runSpinner").classList.remove("hidden");
+      el("runBtnLabel").textContent = "Searching live web…";
+      el("overallProgress").textContent = "Starting pipeline…";
 
       try {
         const finalPayload = await streamRun(body);
         if (finalPayload) {
+          state.lastPayload = finalPayload;
           state.results = finalPayload.results || [];
-          renderTables();
-          renderPanels(finalPayload);
+          const cov = finalPayload.coverage || {};
+          state.stepState.set("profile", { status: "done", count: `${cov.total_discovered ?? 0} URLs` });
+          state.stepState.set("fetch", { status: "done", count: `${finalPayload.ledger?.tinyfish_pages_fetched ?? 0} pages` });
+          state.stepState.set("extract", { status: "done", count: `${cov.total_extracted ?? 0} roles` });
+          state.stepState.set("normalise", { status: "done", count: `${finalPayload.duplicates_merged ?? 0} merged` });
+          state.stepState.set("rank", { status: "done", count: `${state.results.length} scored` });
+          state.stepState.set("verify", { status: "done", count: `${state.results.filter((r) => r.status === "open").length} open` });
+          el("progressBar").style.width = "100%";
+          renderStepper();
+          renderSourcesPanel(true);
+
+          el("lastRunTime").textContent = `Last run: ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+          el("overallProgress").textContent = `Done — ${state.results.length} postings (${state.results.filter((r) => r.status === "open").length} open).`;
           el("exportCsvBtn").disabled = false;
           el("exportJsonBtn").disabled = false;
-          el("overallProgress").textContent = `Completed — ${state.results.length} postings.`;
+
+          renderSummaryAndTop3(finalPayload);
+          renderResults();
+          renderInsightPanels(finalPayload);
+
           if (finalPayload.no_results_explanation) {
-            showBanner("warn", finalPayload.no_results_explanation);
+            showBanner("warn", finalPayload.no_results_explanation, [
+              { label: "Try Discover mode", onClick: () => { document.querySelector('input[name="mode"][value="discover"]').checked = true; updateModeVisibility(); } },
+              { label: "Edit profile", onClick: () => el("profileText").focus() },
+            ]);
           }
         }
       } catch (err) {
         showBanner("error", err.message || String(err));
         el("overallProgress").textContent = "Run failed.";
+        renderResults();
       } finally {
         state.running = false;
         el("runBtn").disabled = false;
-        el("runBtn").textContent = "Run Internship Search";
+        el("runSpinner").classList.add("hidden");
+        el("runBtnLabel").textContent = "Find Internships";
       }
     });
 
-    el("exportCsvBtn").addEventListener("click", () => {
-      window.location.href = "/export/csv";
-    });
-    el("exportJsonBtn").addEventListener("click", () => {
-      window.location.href = "/export/json";
-    });
+    el("exportCsvBtn").addEventListener("click", () => { window.location.href = "/export/csv"; });
+    el("exportJsonBtn").addEventListener("click", () => { window.location.href = "/export/json"; });
 
+    el("toggleCompareBtn").addEventListener("click", () => el("compareSection").classList.toggle("hidden"));
+    el("closeCompareBtn").addEventListener("click", () => el("compareSection").classList.add("hidden"));
     el("runCompareBtn").addEventListener("click", async () => {
       if (state.running) return;
       const pA = el("compareProfileA").value.trim();
@@ -781,28 +1634,20 @@
       state.running = true;
       el("runCompareBtn").disabled = true;
       el("runBtn").disabled = true;
-      el("compareStatus").textContent = "Running Profile A...";
+      el("compareStatus").textContent = "Running Profile A…";
       try {
         const resA = await streamRun(readFormPayload(pA, "discover"));
-        el("compareStatus").textContent = "Running Profile B...";
+        el("compareStatus").textContent = "Running Profile B…";
         const resB = await streamRun(readFormPayload(pB, "discover"));
-
-        const fillList = (id, res) => {
+        const fill = (id, res) => {
           const ol = el(id);
           ol.replaceChildren();
           (res?.results || []).slice(0, 5).forEach((item, i) => {
-            ol.appendChild(
-              elNode(
-                "li",
-                "p-2 rounded bg-slate-50 border border-slate-200",
-                `${i + 1}. [${Math.round(item.match_score)}] ${item.company} — ${item.role_title} (${item.status})`
-              )
-            );
+            ol.appendChild(node("li", "subtle-box p-2", `${i + 1}. [${Math.round(item.match_score)}] ${item.company} — ${displayRole(item.role_title)} (${item.status})`));
           });
-          if (!ol.childNodes.length) ol.appendChild(elNode("li", "text-slate-400", "No postings returned."));
+          if (!ol.childNodes.length) ol.appendChild(node("li", "italic", "No postings returned."));
         };
-        fillList("compareListA", resA);
-        fillList("compareListB", resB);
+        fill("compareListA", resA); fill("compareListB", resB);
         el("compareResultsGrid").classList.remove("hidden");
         el("compareStatus").textContent = "Done.";
       } catch (err) {
@@ -814,19 +1659,19 @@
       }
     });
 
-    async function loadInitialUsage() {
+    async function loadUsage() {
       try {
         const r = await fetch("/usage");
         if (!r.ok) return;
         const data = await r.json();
-        el("runModeBadge").textContent = `RUN_MODE: ${data.run_mode || "dev"}`;
+        el("runModeBadge").textContent = data.run_mode || "dev";
         const d = data.daily || {};
-        el("ledgerPanel").textContent = `Daily usage: ${d.tinyfish_searches ?? 0} searches, ${d.tinyfish_pages_fetched ?? 0}/${data.limits?.daily_fetch_hard_limit ?? 900} pages, ${d.tinyagent_steps ?? 0} agent steps | Gemini calls: ${d.gemini_calls ?? 0} | Est USD: $${Number(d.estimated_usd ?? 0).toFixed(5)}`;
-      } catch {
-        el("ledgerPanel").textContent = "Could not load usage ledger.";
-      }
+        const tvl = el("tinyfishVsLlmBody");
+        tvl.replaceChildren();
+        tvl.appendChild(node("div", null, `Daily usage: ${d.tinyfish_searches ?? 0} searches · ${d.tinyfish_pages_fetched ?? 0}/${data.limits?.daily_fetch_hard_limit ?? 900} pages · ${d.tinyagent_steps ?? 0} agent steps | Gemini: ${d.gemini_calls ?? 0} calls ($${Number(d.estimated_usd ?? 0).toFixed(5)})`));
+      } catch {}
     }
-    loadInitialUsage();
+    loadUsage();
   </script>
 </body>
 </html>
