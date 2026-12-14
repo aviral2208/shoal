@@ -1,0 +1,25 @@
+{
+  "search_mode": "discover",
+  "skills": [
+    "Python",
+    "PyTorch",
+    "FastAPI",
+    "React",
+    "TypeScript",
+    "SQL"
+  ],
+  "preferred_roles": [
+    "AI/ML Intern",
+    "Machine Learning Intern",
+    "Software Engineering Intern"
+  ],
+  "degree": "B.Tech Computer Science and Engineering",
+  "graduation_year": 2027,
+  "target_companies": [],
+  "preferences": {
+    "location": "India",
+    "work_mode": "remote",
+    "min_duration": "8 weeks",
+    "preferred_domains": ["AI", "Machine Learning", "Developer Tools"]
+  }
+}

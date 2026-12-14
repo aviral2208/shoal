@@ -1,0 +1,25 @@
+{
+  "search_mode": "discover",
+  "skills": [
+    "Python",
+    "PyTorch",
+    "Machine Learning",
+    "SQL",
+    "Scikit-Learn",
+    "FastAPI"
+  ],
+  "preferred_roles": [
+    "Machine Learning Intern",
+    "Data Science Intern",
+    "AI Engineering Intern"
+  ],
+  "degree": "B.Tech Computer Science and Engineering",
+  "graduation_year": 2027,
+  "target_companies": [],
+  "preferences": {
+    "location": "US",
+    "work_mode": "hybrid",
+    "min_duration": "10 weeks",
+    "preferred_domains": ["AI", "Machine Learning", "Data Infrastructure"]
+  }
+}

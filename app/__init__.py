@@ -1,0 +1,1 @@
+"""Internship Finder application package."""

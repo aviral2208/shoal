@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shoal — Internship Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <h1 class="text-lg font-semibold tracking-tight text-slate-900">Shoal</h1>
+      <span id="runModeBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">RUN_MODE: dev</span>
+    </div>
+    <div class="flex items-center gap-2 text-xs text-slate-600">
+      <button id="toggleCompareBtn" type="button" class="px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 font-medium text-slate-700">
+        Compare 2 Profiles
+      </button>
+    </div>
+  </header>
+
+  <div class="flex-1 flex flex-col lg:flex-row">
+    <!-- Left Sidebar -->
+    <aside id="sidebarPanel" class="w-full lg:w-96 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 p-4 sm:p-5 space-y-4">
+      <form id="searchForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Search Mode</label>
+          <div class="space-y-2">
+            <label class="block p-2.5 rounded-lg border border-slate-200 hover:border-slate-300 cursor-pointer has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/40">
+              <div class="flex items-center gap-2">
+                <input type="radio" name="mode" value="hybrid" checked class="text-blue-600" />
+                <span class="text-sm font-medium">Hybrid (Default)</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5 ml-5">Broad live discovery with your target companies boosted in ranking.</p>
+            </label>
+            <label class="block p-2.5 rounded-lg border border-slate-200 hover:border-slate-300 cursor-pointer has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/40">
+              <div class="flex items-center gap-2">
+                <input type="radio" name="mode" value="discover" class="text-blue-600" />
+                <span class="text-sm font-medium">Discover for me</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5 ml-5">Broadest discovery across career sites and ATS boards; no targets needed.</p>
+            </label>
+            <label class="block p-2.5 rounded-lg border border-slate-200 hover:border-slate-300 cursor-pointer has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/40">
+              <div class="flex items-center gap-2">
+                <input type="radio" name="mode" value="target" class="text-blue-600" />
+                <span class="text-sm font-medium">My target companies</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5 ml-5">Highest precision on specific employers; misses roles outside your list.</p>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="profileText" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Student Profile</label>
+            <select id="presetSelect" class="text-xs border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50 text-slate-600">
+              <option value="">Quick fill sample...</option>
+              <option value="ml">ML / Python (2027)</option>
+              <option value="fe">Frontend / React (2027)</option>
+              <option value="in">India AI / Full-Stack (Remote)</option>
+            </select>
+          </div>
+          <textarea id="profileText" rows="3" required placeholder="e.g. B.Tech CS 2027 student skilled in Python, PyTorch, SQL, FastAPI looking for Machine Learning Intern or Data Science Intern roles." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div id="targetCompaniesWrap">
+          <label for="targetCompanies" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
+            Target Companies (names or URLs, one per line)
+          </label>
+          <textarea id="targetCompanies" rows="3" placeholder="Enter employer names or career page URLs&#10;One per line" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div>
+          <label for="resumeText" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Resume Text (optional)</label>
+          <textarea id="resumeText" rows="2" placeholder="Paste relevant skills, projects, or experience..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="prefLocation" class="block text-xs font-medium text-slate-600 mb-1">Location</label>
+            <input id="prefLocation" type="text" placeholder="e.g. US, India, Remote" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="prefWorkMode" class="block text-xs font-medium text-slate-600 mb-1">Work Mode</label>
+            <select id="prefWorkMode" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm bg-white">
+              <option value="">Any</option>
+              <option value="remote">Remote</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="on-site">On-site</option>
+            </select>
+          </div>
+          <div>
+            <label for="prefDuration" class="block text-xs font-medium text-slate-600 mb-1">Min Duration</label>
+            <input id="prefDuration" type="text" placeholder="e.g. 10 weeks" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="prefStipend" class="block text-xs font-medium text-slate-600 mb-1">Min Stipend</label>
+            <input id="prefStipend" type="text" placeholder="e.g. $30/hr" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label for="prefDomains" class="block text-xs font-medium text-slate-600 mb-1">Preferred Domains (comma-separated)</label>
+          <input id="prefDomains" type="text" placeholder="e.g. AI, Developer Tools, Fintech" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm" />
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <input id="freshRun" type="checkbox" class="rounded border-slate-300 text-blue-600" />
+          <span>Fresh run (bypass cache)</span>
+        </label>
+
+        <button id="runBtn" type="submit" class="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white text-sm font-semibold transition">
+          Run Internship Search
+        </button>
+      </form>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-6 space-y-5 overflow-x-hidden">
+      <!-- Compare Drawer -->
+      <section id="compareSection" class="hidden bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-800">Compare Two Profiles Side by Side</h2>
+          <button id="closeCompareBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800">Close</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Profile A</label>
+            <textarea id="compareProfileA" rows="2" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs">B.Tech CS 2027 student skilled in Python, PyTorch, Scikit-Learn, SQL seeking Machine Learning Intern roles.</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Profile B</label>
+            <textarea id="compareProfileB" rows="2" class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs">B.Tech IT 2027 student skilled in TypeScript, React, Next.js, Tailwind CSS seeking Frontend Engineering Intern roles.</textarea>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="runCompareBtn" type="button" class="px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-xs font-medium">
+            Run Comparison (Discover)
+          </button>
+          <span id="compareStatus" class="text-xs text-slate-500"></span>
+        </div>
+        <div id="compareResultsGrid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          <div>
+            <h3 class="text-xs font-semibold uppercase text-slate-500 mb-2">Profile A — Top 5</h3>
+            <ol id="compareListA" class="space-y-1.5 text-xs"></ol>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase text-slate-500 mb-2">Profile B — Top 5</h3>
+            <ol id="compareListB" class="space-y-1.5 text-xs"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Progress Strip -->
+      <section class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Live Pipeline Progress</h2>
+          <span id="overallProgress" class="text-xs font-medium text-slate-700">Idle — submit a profile to begin.</span>
+        </div>
+        <div id="progressChips" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
+      </section>
+
+      <!-- Error / Empty Banner -->
+      <section id="alertBanner" class="hidden rounded-xl border p-4 text-sm"></section>
+
+      <!-- Filters + Ranked Table -->
+      <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center gap-3">
+          <input id="filterText" type="text" placeholder="Filter company, role, location..." class="rounded-md border border-slate-300 px-2.5 py-1.5 text-xs w-48" />
+          <select id="filterStatus" class="rounded-md border border-slate-300 px-2 py-1.5 text-xs bg-white">
+            <option value="">All statuses</option>
+            <option value="open">Open</option>
+            <option value="unverified">Unverified</option>
+            <option value="closed">Closed</option>
+          </select>
+          <select id="filterSource" class="rounded-md border border-slate-300 px-2 py-1.5 text-xs bg-white">
+            <option value="">All sources</option>
+            <option value="official_career_site">Official career site</option>
+            <option value="employer_ats">Employer ATS</option>
+            <option value="job_platform">Job platform</option>
+            <option value="other">Other</option>
+          </select>
+          <select id="filterWorkMode" class="rounded-md border border-slate-300 px-2 py-1.5 text-xs bg-white">
+            <option value="">All work modes</option>
+            <option value="remote">Remote</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="on-site">On-site</option>
+            <option value="not stated">Not stated</option>
+          </select>
+          <label class="flex items-center gap-1.5 text-xs text-slate-600 ml-auto">
+            <span>Min score: <strong id="minScoreVal">0</strong></span>
+            <input id="filterMinScore" type="range" min="0" max="100" value="0" class="w-24" />
+          </label>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase tracking-wide border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">Score</th>
+                <th class="py-2.5 px-3">Company</th>
+                <th class="py-2.5 px-3">Role</th>
+                <th class="py-2.5 px-3">Location / Mode</th>
+                <th class="py-2.5 px-3">Deadline</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3">Source</th>
+                <th class="py-2.5 px-3">Method</th>
+                <th class="py-2.5 px-3">Apply</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTbody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="9" class="py-8 text-center text-slate-400">No results yet. Configure your profile on the left and click Run.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Collapsed Closed Section -->
+        <div id="closedToggleWrap" class="hidden border-t border-slate-200 bg-slate-50/70">
+          <button id="closedToggleBtn" type="button" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-600 hover:bg-slate-100 flex items-center justify-between">
+            <span id="closedToggleLabel">Closed (0)</span>
+            <span>Click to expand/collapse</span>
+          </button>
+          <div id="closedTableWrap" class="hidden overflow-x-auto border-t border-slate-200 bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <tbody id="closedTbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coverage + TinyFish vs LLM Panels -->
+      <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Coverage & Diagnostics</h2>
+          <div id="coverageStats" class="text-xs text-slate-600 space-y-1.5">No run data yet.</div>
+          <div id="failedSourcesBox" class="hidden pt-2 border-t border-slate-100">
+            <div class="text-xs font-semibold text-red-700 mb-1">Failed / Blocked Sources</div>
+            <ul id="failedSourcesList" class="text-xs text-slate-600 space-y-1 max-h-36 overflow-y-auto"></ul>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Work Done by TinyFish vs LLM</h2>
+          <div id="ledgerPanel" class="text-xs text-slate-600 space-y-1.5">Loading usage ledger...</div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="flex flex-wrap items-center justify-between gap-3 pt-2 pb-6 border-t border-slate-200 text-xs">
+        <div class="flex items-center gap-2">
+          <button id="exportCsvBtn" type="button" disabled class="px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-medium text-slate-700">
+            Export CSV
+          </button>
+          <button id="exportJsonBtn" type="button" disabled class="px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-medium text-slate-700">
+            Export JSON
+          </button>
+        </div>
+        <button id="changeRerunBtn" type="button" class="text-blue-600 hover:underline font-medium">
+          Change mode/preferences and rerun
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      running: false,
+      results: [],
+      expandedIdx: new Set(),
+      showClosed: false,
+      chips: new Map(),
+    };
+
+    const PRESETS = {
+      ml: {
+        profile_text: "B.Tech CS 2027 student skilled in Python, PyTorch, Scikit-Learn, SQL, and FastAPI seeking Machine Learning Intern, Data Science Intern, or AI Engineering Intern roles.",
+        location: "US",
+        work_mode: "hybrid",
+        min_duration: "10 weeks",
+        domains: "AI, Machine Learning, Data Infrastructure",
+      },
+      fe: {
+        profile_text: "B.Tech IT 2027 student skilled in TypeScript, React, Next.js, Tailwind CSS, HTML, CSS, GraphQL seeking Frontend Engineering Intern or UI Software Engineer Intern roles.",
+        location: "US",
+        work_mode: "remote",
+        min_duration: "8 weeks",
+        domains: "Developer Tools, Web Applications",
+      },
+      in: {
+        profile_text: "B.Tech CS 2027 student in India skilled in Python, PyTorch, FastAPI, React, TypeScript, SQL seeking AI/ML Intern or Software Engineering Intern roles.",
+        location: "India",
+        work_mode: "remote",
+        min_duration: "8 weeks",
+        domains: "AI, Machine Learning, Developer Tools",
+      },
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function elNode(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function updateTargetVisibility() {
+      const mode = document.querySelector('input[name="mode"]:checked')?.value || "hybrid";
+      el("targetCompaniesWrap").classList.toggle("hidden", mode === "discover");
+    }
+
+    document.querySelectorAll('input[name="mode"]').forEach((r) => {
+      r.addEventListener("change", updateTargetVisibility);
+    });
+    updateTargetVisibility();
+
+    el("presetSelect").addEventListener("change", (e) => {
+      const p = PRESETS[e.target.value];
+      if (!p) return;
+      el("profileText").value = p.profile_text;
+      el("prefLocation").value = p.location;
+      el("prefWorkMode").value = p.work_mode;
+      el("prefDuration").value = p.min_duration;
+      el("prefDomains").value = p.domains;
+    });
+
+    el("toggleCompareBtn").addEventListener("click", () => {
+      el("compareSection").classList.toggle("hidden");
+    });
+    el("closeCompareBtn").addEventListener("click", () => {
+      el("compareSection").classList.add("hidden");
+    });
+
+    el("changeRerunBtn").addEventListener("click", () => {
+      el("sidebarPanel").scrollIntoView({ behavior: "smooth" });
+      el("profileText").focus();
+    });
+
+    el("closedToggleBtn").addEventListener("click", () => {
+      state.showClosed = !state.showClosed;
+      el("closedTableWrap").classList.toggle("hidden", !state.showClosed);
+    });
+
+    ["filterText", "filterStatus", "filterSource", "filterWorkMode"].forEach((id) => {
+      el(id).addEventListener("input", renderTables);
+      el(id).addEventListener("change", renderTables);
+    });
+    el("filterMinScore").addEventListener("input", (e) => {
+      el("minScoreVal").textContent = e.target.value;
+      renderTables();
+    });
+
+    function showBanner(kind, message) {
+      const box = el("alertBanner");
+      box.className = "rounded-xl border p-4 text-sm";
+      if (kind === "error") {
+        box.classList.add("bg-red-50", "border-red-200", "text-red-800");
+      } else {
+        box.classList.add("bg-amber-50", "border-amber-200", "text-amber-900");
+      }
+      box.textContent = message;
+      box.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      el("alertBanner").classList.add("hidden");
+    }
+
+    function chipClasses(status) {
+      const map = {
+        queued: "bg-slate-100 text-slate-700 border-slate-200",
+        running: "bg-blue-50 text-blue-700 border-blue-200",
+        done: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        failed: "bg-red-50 text-red-700 border-red-200",
+        timeout: "bg-amber-50 text-amber-800 border-amber-200",
+        closed: "bg-slate-200 text-slate-700 border-slate-300",
+      };
+      return map[status] || map.queued;
+    }
+
+    function statusBadgeClasses(status) {
+      if (status === "open") return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      if (status === "closed") return "bg-slate-200 text-slate-700 border-slate-300";
+      return "bg-amber-50 text-amber-800 border-amber-200";
+    }
+
+    function upsertChip(evt) {
+      const key = evt.url || evt.source || evt.stage;
+      let label = key;
+      if (evt.url) {
+        try {
+          label = new URL(evt.url).hostname.replace(/^www\./, "");
+        } catch {
+          label = evt.url.slice(0, 32);
+        }
+      }
+      state.chips.set(key, { label, status: evt.status || "running", message: evt.message || "" });
+      const container = el("progressChips");
+      container.replaceChildren();
+      for (const chip of state.chips.values()) {
+        const span = elNode(
+          "span",
+          `inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-medium ${chipClasses(chip.status)}`,
+          `${chip.label} · ${chip.status}`
+        );
+        if (chip.message) span.title = chip.message;
+        container.appendChild(span);
+      }
+    }
+
+    function finalizeStageChips() {
+      const stages = new Set(["profile", "discovery", "extraction", "normalise", "ranking", "verify"]);
+      for (const [k, chip] of state.chips.entries()) {
+        if (stages.has(k) && chip.status === "running") {
+          state.chips.set(k, { ...chip, status: "done" });
+        }
+      }
+      const container = el("progressChips");
+      container.replaceChildren();
+      for (const chip of state.chips.values()) {
+        const span = elNode(
+          "span",
+          `inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-medium ${chipClasses(chip.status)}`,
+          `${chip.label} · ${chip.status}`
+        );
+        if (chip.message) span.title = chip.message;
+        container.appendChild(span);
+      }
+    }
+
+    function buildDetailRow(p) {
+      const tr = elNode("tr", "bg-slate-50/80");
+      const td = elNode("td", "px-4 py-3");
+      td.colSpan = 9;
+
+      const wrap = elNode("div", "space-y-3 text-xs text-slate-700");
+
+      const topRow = elNode("div", "flex flex-wrap items-center gap-2");
+      if (p.from_cache) {
+        topRow.appendChild(elNode("span", "px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium", "from cache"));
+      }
+      if (p.is_target_company) {
+        topRow.appendChild(elNode("span", "px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-medium", "target company boost"));
+      }
+      if (p.work_authorization_required) {
+        topRow.appendChild(elNode("span", "px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium", "work authorization noted"));
+      }
+      if (p.status_reason) {
+        topRow.appendChild(elNode("span", "px-2 py-0.5 rounded bg-slate-200 text-slate-700", `reason: ${p.status_reason}`));
+      }
+      if (topRow.childNodes.length) wrap.appendChild(topRow);
+
+      const ratDiv = elNode("div");
+      ratDiv.appendChild(elNode("div", "font-semibold text-slate-800 mb-0.5", "Match Rationale"));
+      ratDiv.appendChild(elNode("p", "text-slate-700", p.match_rationale?.explanation || "not stated"));
+      wrap.appendChild(ratDiv);
+
+      const skillsGrid = elNode("div", "grid grid-cols-1 md:grid-cols-2 gap-3");
+      const matchedWrap = elNode("div");
+      matchedWrap.appendChild(elNode("div", "font-semibold text-slate-800 mb-1", "Matched Skills"));
+      const mList = elNode("div", "flex flex-wrap gap-1");
+      const matched = p.match_rationale?.matched_skills || [];
+      if (matched.length === 0) mList.appendChild(elNode("span", "text-slate-400", "none"));
+      matched.forEach((s) => mList.appendChild(elNode("span", "px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200", s)));
+      matchedWrap.appendChild(mList);
+
+      const missingWrap = elNode("div");
+      missingWrap.appendChild(elNode("div", "font-semibold text-slate-800 mb-1", "Missing Skills"));
+      const missList = elNode("div", "flex flex-wrap gap-1");
+      const missing = p.match_rationale?.missing_skills || [];
+      if (missing.length === 0) missList.appendChild(elNode("span", "text-slate-400", "none"));
+      missing.forEach((s) => missList.appendChild(elNode("span", "px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200", s)));
+      missingWrap.appendChild(missList);
+
+      skillsGrid.appendChild(matchedWrap);
+      skillsGrid.appendChild(missingWrap);
+      wrap.appendChild(skillsGrid);
+
+      const metaGrid = elNode("div", "grid grid-cols-1 md:grid-cols-3 gap-3 pt-1");
+      const eligBox = elNode("div");
+      eligBox.appendChild(elNode("div", "font-semibold text-slate-800", "Eligibility (verbatim)"));
+      eligBox.appendChild(elNode("div", "text-slate-600 break-words", p.eligibility || "not stated"));
+
+      const stipBox = elNode("div");
+      stipBox.appendChild(elNode("div", "font-semibold text-slate-800", "Stipend & Duration"));
+      stipBox.appendChild(elNode("div", "text-slate-600", `Stipend: ${p.stipend || "not stated"} | Duration: ${p.duration || "not stated"}`));
+
+      const dlBox = elNode("div");
+      dlBox.appendChild(elNode("div", "font-semibold text-slate-800", "Deadline & Retrieved"));
+      dlBox.appendChild(elNode("div", "text-slate-600", `Deadline: ${p.deadline || "not stated"}`));
+      dlBox.appendChild(elNode("div", "text-slate-500 text-[11px]", `Retrieved: ${p.retrieved_at || "not stated"}`));
+
+      metaGrid.appendChild(eligBox);
+      metaGrid.appendChild(stipBox);
+      metaGrid.appendChild(dlBox);
+      wrap.appendChild(metaGrid);
+
+      const urlsDiv = elNode("div");
+      urlsDiv.appendChild(elNode("div", "font-semibold text-slate-800 mb-1", "Source URLs (★ preferred)"));
+      const ul = elNode("ul", "space-y-0.5");
+      (p.all_source_urls || [p.source_url]).forEach((u) => {
+        const li = elNode("li", "flex items-center gap-1 break-all");
+        const isPref = u === p.preferred_source;
+        li.appendChild(elNode("span", isPref ? "text-amber-500 font-bold" : "text-slate-300", isPref ? "★" : "•"));
+        const a = elNode("a", "text-blue-600 hover:underline", u);
+        a.href = u;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      urlsDiv.appendChild(ul);
+      wrap.appendChild(urlsDiv);
+
+      td.appendChild(wrap);
+      tr.appendChild(td);
+      return tr;
+    }
+
+    function buildRow(p, idx) {
+      const tr = elNode("tr", "hover:bg-slate-50 cursor-pointer");
+      tr.addEventListener("click", (e) => {
+        if (e.target.closest("a")) return;
+        if (state.expandedIdx.has(idx)) state.expandedIdx.delete(idx);
+        else state.expandedIdx.add(idx);
+        renderTables();
+      });
+
+      tr.appendChild(elNode("td", "py-2.5 px-3 font-semibold text-slate-900", Math.round(p.match_score ?? 0)));
+      tr.appendChild(elNode("td", "py-2.5 px-3 font-medium text-slate-800", p.company || "not stated"));
+      tr.appendChild(elNode("td", "py-2.5 px-3 text-slate-700", p.role_title || "not stated"));
+      tr.appendChild(elNode("td", "py-2.5 px-3 text-slate-600", `${p.location || "not stated"} / ${p.work_mode || "not stated"}`));
+      tr.appendChild(elNode("td", "py-2.5 px-3 text-slate-600", p.deadline || "not stated"));
+
+      const statusTd = elNode("td", "py-2.5 px-3");
+      statusTd.appendChild(elNode("span", `px-2 py-0.5 rounded-full border text-[11px] font-medium ${statusBadgeClasses(p.status)}`, p.status || "unverified"));
+      tr.appendChild(statusTd);
+
+      const srcTd = elNode("td", "py-2.5 px-3");
+      srcTd.appendChild(elNode("span", "px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px]", p.source_type || "other"));
+      tr.appendChild(srcTd);
+
+      const methTd = elNode("td", "py-2.5 px-3");
+      methTd.appendChild(elNode("span", "px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px]", p.extraction_method || "deterministic"));
+      tr.appendChild(methTd);
+
+      const applyTd = elNode("td", "py-2.5 px-3");
+      const applyHref = p.apply_url && p.apply_url !== "not stated" ? p.apply_url : p.preferred_source;
+      if (applyHref) {
+        const a = elNode("a", "text-blue-600 hover:underline font-medium", "Apply ↗");
+        a.href = applyHref;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        applyTd.appendChild(a);
+      } else {
+        applyTd.appendChild(elNode("span", "text-slate-400", "not stated"));
+      }
+      tr.appendChild(applyTd);
+
+      return tr;
+    }
+
+    function renderTables() {
+      const txt = el("filterText").value.trim().toLowerCase();
+      const fStatus = el("filterStatus").value;
+      const fSource = el("filterSource").value;
+      const fMode = el("filterWorkMode").value;
+      const fMin = Number(el("filterMinScore").value || 0);
+
+      const matchesFilter = (p) => {
+        if (fStatus && p.status !== fStatus) return false;
+        if (fSource && p.source_type !== fSource) return false;
+        if (fMode && p.work_mode !== fMode) return false;
+        if ((p.match_score ?? 0) < fMin) return false;
+        if (txt) {
+          const hay = `${p.company} ${p.role_title} ${p.location}`.toLowerCase();
+          if (!hay.includes(txt)) return false;
+        }
+        return true;
+      };
+
+      const filtered = state.results.map((p, i) => ({ p, i })).filter(({ p }) => matchesFilter(p));
+      const activeRows = fStatus === "closed" ? filtered : filtered.filter(({ p }) => p.status !== "closed");
+      const closedRows = fStatus === "closed" ? [] : filtered.filter(({ p }) => p.status === "closed");
+
+      const tbody = el("resultsTbody");
+      tbody.replaceChildren();
+      if (activeRows.length === 0) {
+        const tr = elNode("tr");
+        const td = elNode("td", "py-6 text-center text-slate-400", state.results.length ? "No postings match current filters." : "No results yet.");
+        td.colSpan = 9;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        for (const { p, i } of activeRows) {
+          tbody.appendChild(buildRow(p, i));
+          if (state.expandedIdx.has(i)) tbody.appendChild(buildDetailRow(p));
+        }
+      }
+
+      const closedWrap = el("closedToggleWrap");
+      const closedTbody = el("closedTbody");
+      closedTbody.replaceChildren();
+      if (closedRows.length > 0) {
+        closedWrap.classList.remove("hidden");
+        el("closedToggleLabel").textContent = `Closed (${closedRows.length})`;
+        for (const { p, i } of closedRows) {
+          closedTbody.appendChild(buildRow(p, i));
+          if (state.expandedIdx.has(i)) closedTbody.appendChild(buildDetailRow(p));
+        }
+      } else {
+        closedWrap.classList.add("hidden");
+      }
+    }
+
+    function renderPanels(payload) {
+      const cov = payload.coverage || {};
+      const covBox = el("coverageStats");
+      covBox.replaceChildren();
+      const cats = cov.counts_by_source_type || {};
+      const catText = Object.entries(cats).map(([k, v]) => `${k}: ${v}`).join(" | ") || "none";
+      const filt = payload.filtered_out || cov.filtered_out || {};
+      const filtText = Object.entries(filt).map(([k, v]) => `${k}: ${v}`).join(", ") || "none";
+
+      covBox.appendChild(elNode("div", null, `Discovered URLs: ${cov.total_discovered ?? 0} | Extracted: ${cov.total_extracted ?? 0} | Duplicates merged: ${payload.duplicates_merged ?? 0}`));
+      covBox.appendChild(elNode("div", null, `By source type: ${catText}`));
+      covBox.appendChild(elNode("div", null, `Filtered out: ${filtText}`));
+
+      const fails = payload.failed_sources || [];
+      const failBox = el("failedSourcesBox");
+      const failList = el("failedSourcesList");
+      failList.replaceChildren();
+      if (fails.length > 0) {
+        failBox.classList.remove("hidden");
+        fails.forEach((f) => {
+          failList.appendChild(elNode("li", "break-all", `[${f.reason}] (${f.source_type}) ${f.url} — ${f.detail || ""}`));
+        });
+      } else {
+        failBox.classList.add("hidden");
+      }
+
+      const led = payload.ledger || {};
+      const prov = cov.provenance_pct || {};
+      const detPct = ((prov.ats_api || 0) + (prov.ats_slug || 0) + (prov.jsonld || 0) + (prov.h1 || 0) + (prov.page_title || 0) + (prov.regex || 0)).toFixed(1);
+      const ledBox = el("ledgerPanel");
+      ledBox.replaceChildren();
+      ledBox.appendChild(elNode("div", "font-medium text-slate-800", led.summary_banner || `TinyFish: ${led.tinyfish_searches ?? 0} searches, ${led.tinyfish_pages_fetched ?? 0} pages, ${led.tinyagent_steps ?? 0} agent steps | Gemini: ${led.gemini_calls ?? 0} calls`));
+      ledBox.appendChild(elNode("div", null, `Gemini tokens: in=${led.gemini_input_tokens ?? 0}, out=${led.gemini_output_tokens ?? 0} | Estimated USD: $${Number(led.estimated_usd ?? 0).toFixed(5)}`));
+      ledBox.appendChild(elNode("div", null, `Deterministic field share: ${detPct}% (LLM: ${(prov.llm || 0).toFixed(1)}%, Snippet: ${(prov.snippet || 0).toFixed(1)}%)`));
+      ledBox.appendChild(elNode("div", "text-slate-500", `Daily total: ${led.daily_tinyfish_pages_fetched ?? 0}/900 pages | $${Number(led.daily_estimated_usd ?? 0).toFixed(5)} USD`));
+    }
+
+    async function streamRun(body) {
+      const resp = await fetch("/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!resp.ok || !resp.body) {
+        throw new Error(`HTTP ${resp.status} starting run`);
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let finalPayload = null;
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const chunks = buffer.split("\n\n");
+        buffer = chunks.pop() || "";
+
+        for (const chunk of chunks) {
+          let evtName = "message";
+          let dataLines = [];
+          for (const line of chunk.split("\n")) {
+            if (line.startsWith("event:")) evtName = line.slice(6).trim();
+            else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
+          }
+          if (!dataLines.length) continue;
+          const parsed = JSON.parse(dataLines.join("\n"));
+          if (evtName === "progress") {
+            el("overallProgress").textContent = parsed.message || `${parsed.stage}: ${parsed.status}`;
+            upsertChip(parsed);
+          } else if (evtName === "error") {
+            throw new Error(parsed.message || "Pipeline error");
+          } else if (evtName === "result") {
+            finalizeStageChips();
+            finalPayload = parsed;
+          }
+        }
+      }
+      return finalPayload;
+    }
+
+    function readFormPayload(overrideProfileText, overrideMode) {
+      const mode = overrideMode || document.querySelector('input[name="mode"]:checked')?.value || "hybrid";
+      const targets = el("targetCompanies").value
+        .split(/[\n,]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const domains = el("prefDomains").value
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      return {
+        mode,
+        profile_text: overrideProfileText !== undefined ? overrideProfileText : el("profileText").value.trim(),
+        target_companies: mode === "discover" ? [] : targets,
+        preferences: {
+          location: el("prefLocation").value.trim() || null,
+          work_mode: el("prefWorkMode").value || null,
+          min_duration: el("prefDuration").value.trim() || null,
+          stipend: el("prefStipend").value.trim() || null,
+          domains,
+        },
+        resume_text: el("resumeText").value.trim(),
+        fresh: el("freshRun").checked,
+      };
+    }
+
+    el("searchForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (state.running) return;
+      hideBanner();
+
+      const body = readFormPayload();
+      if ((body.mode === "target" || body.mode === "hybrid") && body.target_companies.length === 0) {
+        showBanner("error", `Please enter at least one target company name or URL for '${body.mode}' mode.`);
+        return;
+      }
+
+      state.running = true;
+      state.chips.clear();
+      state.expandedIdx.clear();
+      el("progressChips").replaceChildren();
+      el("runBtn").disabled = true;
+      el("runBtn").textContent = "Running...";
+      el("overallProgress").textContent = "Starting pipeline...";
+
+      try {
+        const finalPayload = await streamRun(body);
+        if (finalPayload) {
+          state.results = finalPayload.results || [];
+          renderTables();
+          renderPanels(finalPayload);
+          el("exportCsvBtn").disabled = false;
+          el("exportJsonBtn").disabled = false;
+          el("overallProgress").textContent = `Completed — ${state.results.length} postings.`;
+          if (finalPayload.no_results_explanation) {
+            showBanner("warn", finalPayload.no_results_explanation);
+          }
+        }
+      } catch (err) {
+        showBanner("error", err.message || String(err));
+        el("overallProgress").textContent = "Run failed.";
+      } finally {
+        state.running = false;
+        el("runBtn").disabled = false;
+        el("runBtn").textContent = "Run Internship Search";
+      }
+    });
+
+    el("exportCsvBtn").addEventListener("click", () => {
+      window.location.href = "/export/csv";
+    });
+    el("exportJsonBtn").addEventListener("click", () => {
+      window.location.href = "/export/json";
+    });
+
+    el("runCompareBtn").addEventListener("click", async () => {
+      if (state.running) return;
+      const pA = el("compareProfileA").value.trim();
+      const pB = el("compareProfileB").value.trim();
+      if (!pA || !pB) return;
+      state.running = true;
+      el("runCompareBtn").disabled = true;
+      el("runBtn").disabled = true;
+      el("compareStatus").textContent = "Running Profile A...";
+      try {
+        const resA = await streamRun(readFormPayload(pA, "discover"));
+        el("compareStatus").textContent = "Running Profile B...";
+        const resB = await streamRun(readFormPayload(pB, "discover"));
+
+        const fillList = (id, res) => {
+          const ol = el(id);
+          ol.replaceChildren();
+          (res?.results || []).slice(0, 5).forEach((item, i) => {
+            ol.appendChild(
+              elNode(
+                "li",
+                "p-2 rounded bg-slate-50 border border-slate-200",
+                `${i + 1}. [${Math.round(item.match_score)}] ${item.company} — ${item.role_title} (${item.status})`
+              )
+            );
+          });
+          if (!ol.childNodes.length) ol.appendChild(elNode("li", "text-slate-400", "No postings returned."));
+        };
+        fillList("compareListA", resA);
+        fillList("compareListB", resB);
+        el("compareResultsGrid").classList.remove("hidden");
+        el("compareStatus").textContent = "Done.";
+      } catch (err) {
+        el("compareStatus").textContent = `Error: ${err.message}`;
+      } finally {
+        state.running = false;
+        el("runCompareBtn").disabled = false;
+        el("runBtn").disabled = false;
+      }
+    });
+
+    async function loadInitialUsage() {
+      try {
+        const r = await fetch("/usage");
+        if (!r.ok) return;
+        const data = await r.json();
+        el("runModeBadge").textContent = `RUN_MODE: ${data.run_mode || "dev"}`;
+        const d = data.daily || {};
+        el("ledgerPanel").textContent = `Daily usage: ${d.tinyfish_searches ?? 0} searches, ${d.tinyfish_pages_fetched ?? 0}/${data.limits?.daily_fetch_hard_limit ?? 900} pages, ${d.tinyagent_steps ?? 0} agent steps | Gemini calls: ${d.gemini_calls ?? 0} | Est USD: $${Number(d.estimated_usd ?? 0).toFixed(5)}`;
+      } catch {
+        el("ledgerPanel").textContent = "Could not load usage ledger.";
+      }
+    }
+    loadInitialUsage();
+  </script>
+</body>
+</html>

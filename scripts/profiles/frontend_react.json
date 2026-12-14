@@ -1,0 +1,26 @@
+{
+  "search_mode": "discover",
+  "skills": [
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Tailwind CSS",
+    "HTML",
+    "CSS",
+    "GraphQL"
+  ],
+  "preferred_roles": [
+    "Frontend Engineering Intern",
+    "UI Software Engineer Intern",
+    "Web Developer Intern"
+  ],
+  "degree": "B.Tech Information Technology",
+  "graduation_year": 2027,
+  "target_companies": [],
+  "preferences": {
+    "location": "US",
+    "work_mode": "remote",
+    "min_duration": "8 weeks",
+    "preferred_domains": ["Developer Tools", "Web Applications", "Design Systems"]
+  }
+}
